@@ -122,7 +122,7 @@ body{overflow-x:clip}
 #map{--night:#1a1013;--line:#d5a44d;position:relative;margin-inline:calc(50% - 50vw);background:radial-gradient(120% 90% at 50% 0,#3a1a1f 0,#1a1013 62%);color:#f8eee3;padding:1.4rem max(1.25rem,calc(50vw - 640px)) 1.6rem;border-block:4px solid var(--gold)}
 .map-head{display:flex;flex-wrap:wrap;gap:.7rem 2rem;align-items:end;justify-content:space-between}
 .map-head h2{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.1;letter-spacing:-.03em}
-.map-head p{color:#dccabd;max-width:36rem;font-size:.95rem;margin-top:.3rem}
+.clavemapa{list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.3rem;max-width:44rem;font-size:.88rem;line-height:1.35;color:#dccabd}.clavemapa li{display:grid;grid-template-columns:2.75rem 1fr;gap:.6rem;align-items:start}.clavemapa svg{width:2.75rem;height:1.125rem}.clavemapa b{color:#f4eee4}.map-head p{color:#dccabd;max-width:36rem;font-size:.95rem;margin-top:.3rem}
 .map-belts{display:flex;flex-wrap:wrap;gap:.35rem}
 .map-belts button{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.3rem .7rem;border-radius:2rem;border:1px solid #ffffff2e;background:#ffffff0d;font-size:.86rem;font-weight:650}
 .map-belts button[aria-pressed=true]{background:#f8eee3;color:#1a1013;border-color:#f8eee3}
@@ -292,7 +292,7 @@ details{border-bottom-color:#ffffff1f}.metadata a,footer a,.symbol-copy a,.steps
  </nav>
  <section id="map" aria-labelledby="map-title">
   <div class="map-head">
-   <div><h2 id="map-title">Cómo se conectan las 156 técnicas</h2><p>Toca un punto y se encienden sus parientes. El color es el cinturón.</p></div>
+   <div><h2 id="map-title">Cómo se conectan las 156 técnicas</h2><p>Toca un punto y se encienden sus parientes.</p><ul class="clavemapa"><li><svg viewBox="0 0 44 18" aria-hidden="true"><circle cx="6" cy="9" r="4" fill="#ffd23f"/><circle cx="20" cy="9" r="4" fill="#b98af0"/><circle cx="34" cy="9" r="4" fill="#55cf83"/></svg><span><b>Color:</b> el cinturón.</span></li><li><svg viewBox="0 0 44 18" aria-hidden="true"><circle cx="7" cy="9" r="3.500" fill="#efe0cf"/><circle cx="28" cy="9" r="8" fill="#efe0cf"/></svg><span><b>Tamaño del punto:</b> mientras más grande, más técnicas se relacionan con esa. No indica importancia ni dificultad.</span></li><li><svg viewBox="0 0 44 18" aria-hidden="true"><circle cx="22" cy="9" r="8" fill="#ffffff12" stroke="#ffffff70"/><circle cx="19" cy="8" r="2" fill="#efe0cf"/><circle cx="25" cy="11" r="2" fill="#efe0cf"/></svg><span><b>Círculo grande:</b> una familia. Crece con su cantidad de técnicas.</span></li></ul></div>
    <div class="map-belts" id="map-belts" role="group" aria-label="Encender un cinturón"></div>
   </div>
   <div class="map-body">
