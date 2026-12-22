@@ -402,6 +402,29 @@ const AJUSTE={'Scraping Hoof':{suj:1},
 {const d=DATOS.find(d=>d.n==='Circling the Storm');if(d&&!d.S)delete d.s[5].c}
 // en estas, el video muestra que termina en el suelo
 for(const n of ['Defying the Rod','Entwined Maces','Broken Rod','Unwinding Pendulum','Detour from Doom','Defensive Cross','Prance of the Tiger','Desperate Falcons','Fatal Cross']){const d=DATOS.find(d=>d.n===n);if(d&&!d.S)d.s[d.s.length-1].c=1}
+// segunda vuelta con el video: cómo queda el rival al terminar cada paso en las 154 técnicas
+const M1=(k,o)=>({d:[[1,k,o]]}),MED={lean:56,dist:84};
+for(const[n,p]of Object.entries({
+'Attacking Mace':{4:M1('rodilla')},'Five Swords':{4:M1('dobla',MED),6:M1('dobla')},'Buckling Branch':{3:M1('rodilla')},
+'Crossing Talon':{1:M1('dobla',{lean:66}),3:M1('rodilla',{lean:44})},'Repeating Mace':{3:M1('rodilla',{lean:40})},'Reversing Mace':{3:M1('rodilla',{lean:40})},
+'Obscure Sword':{4:M1('dobla',MED)},'Locked Wing':{3:M1('dobla')},'Swinging Pendulum':{3:M1('arco',{lean:-45,h:62,esp:1})},
+'Leaping Crane':{2:M1('rodilla',{esp:1}),5:M1('cuatro')},'Evading the Storm':{4:M1('cuatro',{esp:1})},'Charging Ram':{3:M1('dobla',MED)},
+'Thundering Hammers':{3:M1('dobla',MED)},'Cross of Destruction':{4:M1('dobla',MED)},'Obstructing the Storm':{2:M1('dobla',{lean:66})},
+'Spiraling Twig':{3:M1('dobla',MED),6:{a:[[1,'pie']]}},'Flight to Freedom':{2:M1('dobla',MED),3:M1('manos'),5:{a:[[1,'pie']]}},
+'Hugging Pendulum':{3:M1('rodilla')},'Bow of Compulsion':{4:M1('rodilla')},'Defying the Storm':{2:M1('dobla',{lean:70}),4:M1('cuatro')},
+'Shield and Mace':{5:M1('rodilla',{esp:1})},'Retreating Pendulum':{2:M1('rodilla'),3:M1('cuatro')},'Returning Storm':{3:M1('dobla',{lean:66})},
+'Crossed Twigs':{3:M1('manos')},'Gripping Talon':{4:M1('dobla',{lean:62}),5:M1('manos')},'Circling the Horizon':{5:M1('manos')},
+'Brushing the Storm':{4:M1('manos',{esp:1}),5:M1('cuatro',{esp:1})},'Menacing Twirl':{3:M1('manos')},'Circle of Doom':{3:M1('dobla',MED)},
+'Capturing the Storm':{3:M1('dobla',{lean:66}),4:M1('manos')},'Conquering Shield':{4:M1('cae')},'Intercepting the Ram':{1:M1('dobla'),4:M1('dobla')},
+'Kneel of Compulsion':{4:M1('rodilla',{esp:1})},'Glancing Wing':{2:M1('dobla',MED),3:M1('manos')},'Thrust into Darkness':{3:M1('cuatro')},
+'Deceptive Panther':{1:M1('manos'),2:M1('cuatro'),3:M1('cae',{ab:1})},'Glancing Lance':{3:M1('dobla',MED)},'Dominating Circles':{3:M1('cuatro')},
+'Fatal Cross':{3:M1('cuatro')},'Circling Windmills':{4:M1('dobla',MED),5:{a:[[1,'pie']]}},'Destructive Kneel':{3:M1('cae',{ab:1})},
+'Reversing Circles':{2:M1('dobla',MED)},'Grasping Eagles':{2:{d:[[2,'rodilla']]}},'Unfolding the Dark':{1:M1('cae')},
+'Escape from Darkness':{1:M1('rodilla')},'Prance of the Tiger':{4:M1('cuatro')},'Broken Rod':{1:M1('dobla',{lean:66})},'Defying the Rod':{3:M1('dobla',MED)},
+'Fatal Deviation':{3:M1('rodilla')}})){const a=AJUSTE[n]??={};a.p={...p,...a.p}}
+AJUSTE['Repeated Devastation']={suj:.5,p:{2:{a:[[1,'pie',{dist:36,man:'DI'}]]}}};
+// en el video estas no terminan tendido: queda doblado o en cuatro
+for(const[n,i]of[['Cross of Destruction',4],['Evading the Storm',4],['Brushing the Storm',5],['Unfolding the Dark',2],['Fatal Cross',3]]){const d=DATOS.find(d=>d.n===n);if(d&&!d.S)delete d.s[i].c}
 const GH=h=>{const[a,b]=h.split(':');return(+a%12)*30+(b?15:0)},DH=g=>[Math.sin(g*RD),-Math.cos(g*RD)],giraA=(de,a)=>de+(((a-de)%360+540)%360-180);
 const BLOQ=/^(bloqueo|desv[ií]o|bloqueos)/i,CONTROL=/^(palanca|llave|tir[oó]n|ambas manos|manos juntas|doble tir|levanta|giro de tob|ambos pulg|serpiente|interior|su propio)/i;
 function agarre(atk,l){const a=atk||'',de=/por detr[aá]s|desde atr[aá]s|por la espalda/i.test(a);
