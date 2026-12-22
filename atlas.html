@@ -1483,6 +1483,18 @@ const ROPA=[{a:'#f4eee4',b:'#cfc4b4',r:'#83776a',pelo:'#5a3a22'},{a:'#4d5cc4',b:
 const mezcla=(a,b,q)=>{const n=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),A=n(a),B=n(b);return'rgb('+A.map((x,i)=>Math.round(x+(B[i]-x)*q)).join()+')'},cerca=x=>suave(.5+x/12);
 // pelo: casquete en 3D pegado a la cabeza; borde según el ángulo (0 = frente, 180 = nuca)
 const BORDE=[[0,.56],[35,.55],[58,.36],[74,.02],[84,-.06],[98,.16],[122,-.3],[150,-.55],[180,-.62]],PELO=(()=>{const q=[],lim=a=>{a=Math.abs(a);for(let i=1;i<BORDE.length;i++)if(a<=BORDE[i][0]){const[x,y]=BORDE[i-1],[z,w]=BORDE[i];return y+(w-y)*suave((a-x)/(z-x))}return-.62},p=(a,k)=>{const f=Math.PI/2-(Math.PI/2-Math.asin(lim(a)))*k,w=a*RD,c=Math.cos(f);return[Math.cos(w)*c*14.6-.8,Math.sin(w)*c*14.2,Math.sin(f)*14.6+.6]};for(let i=0;i<30;i++)for(let j=0;j<4;j++){const a=-180+i*12,b=a+12;q.push([p(a,j/4),p(b,j/4),p(b,(j+1)/4),p(a,(j+1)/4)])}return q})();
+const relCen=(g,T)=>{const q=lee(g.cen3,T);return[-q[0],-q[1],0]};
+// reloj en el piso: gira con la cámara; la hora del paso va en dorado
+function reloj(c,pr,g,T,S){ const O=relCen(g,T), R=g.rel, pt=(h,q)=>pr([O[0]+Math.sin(h*30*RD)*R*q,O[1]-Math.cos(h*30*RD)*R*q,0]), aro=q=>{ c.beginPath(); for(let i=0;i<=48;i++){ const p=pt(i/4,q); i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]); } c.closePath(); };
+ const hs=foHoraDe(), H=hs?(([a,b])=>+a+(+b||0)/60)(hs.split(':')):null, o0=pr(O), en=document.documentElement.lang==='en'; c.save();
+ aro(1); c.fillStyle='#ffffff0c'; c.fill(); c.strokeStyle='#ffffff5e'; c.lineWidth=Math.max(1,.9*S); c.stroke();
+ if(H!==null){ c.beginPath(); c.moveTo(o0[0],o0[1]); for(let i=-4;i<=4;i++){ const p=pt(H+i/8,1); c.lineTo(p[0],p[1]); } c.closePath(); c.fillStyle='#ffd98f52'; c.fill(); }
+ c.strokeStyle='#ffffff40'; for(const h of [12,3]){ const a=pt(h,1), b=pt(h+6,1); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); }
+ const f=Math.max(11,8.5*S), L=[]; for(const h of [12,3,6,9]) if(h!==H) L.push([h,h===12?(en?'12 front':'12 frente'):''+h,0]); if(H!==null) L.push([H,H===12?(en?'12 front':'12 frente'):hs,1]);
+ const pinta=(q,al)=>{ const [h,x,de]=q, p=pt(h,1), peq=h===12, n=peq?'12':x, w0=/ /.test(x)?x.slice(2):''; c.globalAlpha=al; c.textAlign='left'; c.textBaseline='middle'; c.font='700 '+f+'px system-ui,sans-serif'; const a=c.measureText(n).width; c.font='600 '+f*.8+'px system-ui,sans-serif'; const b=w0?c.measureText(w0).width:0, w=a+b+f*.7, y=p[1], x0=p[0]-w/2; c.beginPath(); c.roundRect(x0,y-f*.68,w,f*1.36,f*.68); c.fillStyle=de?'#ffd98f':'#2b181ce0'; c.fill(); c.fillStyle=de?'#2b181c':'#fff4e4'; c.font='700 '+f+'px system-ui,sans-serif'; c.fillText(n,x0+f*.35,y+f*.05); if(w0){ c.font='600 '+f*.8+'px system-ui,sans-serif'; c.fillText(w0,x0+f*.35+a,y+f*.05); } c.globalAlpha=1; };
+ L.forEach(q=>pinta(q,1)); c.restore();
+ // las horas de adelante tapan los pies del personaje; las de atrás se adivinan a través de él
+ return ()=>{ c.save(); L.forEach(q=>{ const at=pt(q[0],1)[1]<o0[1]-1; pinta(q,at?.4:1); }); c.restore(); }; }
 function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0,man=0,el=9*RD,arma='',W=0,H=0,esc=1,cx=0,cy=0,cq=0,ini=0,vel=1,de=0,t=0;
  const cam=()=>{const s=Math.sin(az*RD),k=Math.cos(az*RD);return p=>{const x=-(p[0]*k+p[1]*s),f=p[0]*s-p[1]*k-g.mf;return[cx+(x-g.mx)*esc,cy-(p[2]*Math.cos(el)-f*Math.sin(el)*1)*esc,f*Math.cos(el)+p[2]*Math.sin(el)]}};// f: hacia la cámara
  const hull=q=>{q=[...q].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const f=z=>{const r=[];for(const p of z){while(r.length>1&&(r[r.length-1][0]-r[r.length-2][0])*(p[1]-r[r.length-2][1])-(r[r.length-1][1]-r[r.length-2][1])*(p[0]-r[r.length-2][0])<=0)r.pop();r.push(p)}r.pop();return r};return[...f(q),...f(q.reverse())]};
@@ -1490,7 +1502,7 @@ function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0
  const lin=(ps,col,w)=>{c.strokeStyle=col;c.lineWidth=w*esc;c.lineCap=c.lineJoin='round';c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()};
  const centro=(T,a)=>{const[X,F]=lee(g.cen3,T),b=lee(g.caz,T)*RD,s=Math.sin(b),k=Math.cos(b),p=-X*k+F*s,q=-X*s-F*k,s2=Math.sin(a*RD),k2=Math.cos(a*RD);return[-(p*k2+q*s2),p*s2-q*k2]};
  // puntos extremos de los cuerpos (y del bastón) a lo largo de la técnica: [instante, punto, margen]
- function puntos(){const fin=g.off[g.off.length-1]-1,R=[];for(let n=0;n<=36;n++){const t=fin*n/36,C=pose3(g.G,t);C.forEach(o=>{R.push([t,o.cab,17]);for(const l of'DI'){R.push([t,o['p'+l][1],14],[t,o['p'+l][0],9],[t,o['b'+l][1],11],[t,o['b'+l][0],9])}});
+ function puntos(){const fin=g.off[g.off.length-1]-1,R=[];for(let n=0;n<=36;n++){const t=fin*n/36,C=pose3(g.G,t);for(let a=0;a<8;a++)R.push([t,V3.a(relCen(g,t),[Math.sin(a*45*RD)*g.rel,-Math.cos(a*45*RD)*g.rel,0]),9]);C.forEach(o=>{R.push([t,o.cab,17]);for(const l of'DI'){R.push([t,o['p'+l][1],14],[t,o['p'+l][0],9],[t,o['b'+l][1],11],[t,o['b'+l][0],9])}});
   if(arma==='garrote'){const ar=g.arm.reduce((r,q)=>t>=q[0]?q:r,0);if(!ar||ar[1]!==null){const o=C[ar?0:1],b=o['b'+(ar?ar[1]:'D')],v=V3.u(V3.s(b[1],b[0]));R.push([t,V3.a(b[1],V3.u(V3.a(V3.a([0,0,1],v,1.3),o.t.F,.2)),62),5])}}}return R}
  // achica o corre la vista solo si algo quedaría fuera del cuadro
  const cen4=(T,a)=>{const c=centro(T,a),w=g.gw||0;if(!w)return c;const x=Math.max(0,Math.min(36,T/(g.off[g.off.length-1]-1)*36)),n=Math.floor(x),p=g.mxs[n],q=g.mxs[Math.min(36,n+1)];return[c[0]+(p+(q-p)*(x-n)-c[0])*w,c[1]]};
@@ -1498,12 +1510,12 @@ function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0
   const e0=esc;esc=Math.min(esc,H/(b-a),W/2/x);g.fe=esc/e0;cy=H-(H-cy)*esc/e0;cy=Math.min(H+a*esc,Math.max(b*esc,cy))}
  function dibuja(T){t=T=Math.max(0,Math.min(T,g.off[g.off.length-1]-1));alDibujar(T);az=lee(g.caz,T)+man;const cl=man+'|'+el+'|'+W+'|'+H;if(g.cl!==cl){encuadra();g.cl=cl}[g.mx,g.mf]=cen4(T,az);const ar=g.arm.reduce((r,q)=>T>=q[0]?q:r,0);const pr=cam(),C=posa(g,T),Z=[],S=esc;c.clearRect(0,0,W,H);c.fillStyle='#2b181c';c.fillRect(0,0,W,H);
   // piso
-  const y0=cy-150*Math.sin(el)*S;c.fillStyle='#432a22';c.fillRect(0,y0,W,H);const pl=(a,b)=>{const p=pr([...a,0]),q=pr([...b,0]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()};c.save();c.beginPath();c.rect(0,y0,W,H);c.clip();c.strokeStyle='#6b473688';c.lineWidth=1;for(let i=-6;i<7;i++){pl([i*60,-420],[i*60,420]);pl([-420,i*60],[420,i*60])}c.restore();
+  const y0=cy-150*Math.sin(el)*S;c.fillStyle='#432a22';c.fillRect(0,y0,W,H);const pl=(a,b)=>{const p=pr([...a,0]),q=pr([...b,0]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()};c.save();c.beginPath();c.rect(0,y0,W,H);c.clip();c.strokeStyle='#6b473688';c.lineWidth=1;for(let i=-6;i<7;i++){pl([i*60,-420],[i*60,420]);pl([-420,i*60],[420,i*60])}c.restore();const RL=reloj(c,pr,g,T,S);
   if(arma&&ar&&ar[1]===null){const q=Math.min(1,(T-ar[0])/480),p=V3.m(ar[2],ar[3],q);p[2]=ar[2][2]+(4-ar[2][2])*q*q;const y=(ar[4]+90+q*200)*RD,L=arma==='garrote'?31:13,u=[Math.sin(y)*L,-Math.cos(y)*L,0];Z.push([q<1?0:-1e4,()=>{const A=pr(V3.a(p,u)),B=pr(V3.a(p,u,-1));lin([A,B],'#15100e',8);lin([A,B],arma==='garrote'?'#c08a4a':arma==='pistola'?'#aab4c4':'#dfe6ee',6)}])}
   const sombra=o=>{const m=pr(V3.m(V3.m(o.pD[1],o.pI[1],.5),o.v.sue?o.cab:o.P,.5).map((v,j)=>j===2?0:v));c.fillStyle='#0005';c.beginPath();c.ellipse(m[0],m[1],(o.v.sue?80:34)*S,(8+(o.v.sue?60:26)*Math.max(0,Math.sin(el)-.17))*S,0,0,7);c.fill()};
   if(V&&V.vivo){const s=Math.sin(az*RD),k=Math.cos(az*RD),se=Math.sin(el),ce=Math.cos(el);C.forEach(sombra);V.empieza(pr,V3.u([s*ce-k*.35,-k*ce-s*.35,se+.75]));
    if(arma&&ar&&ar[1]===null){const q=Math.min(1,(T-ar[0])/480),p=V3.m(ar[2],ar[3],q);p[2]=ar[2][2]+(4-ar[2][2])*q*q;const y=(ar[4]+90+q*200)*RD,L=arma==='garrote'?31:13,u=[Math.sin(y),-Math.cos(y),0];V.cono(V3.a(p,u,-L),V3.a(p,u,L),2.8,2.8,arma==='garrote'?'#c08a4a':arma==='pistola'?'#aab4c4':'#dfe6ee','#15100e',.9)}
-   C.forEach((o,i)=>{const K=ROPA[i],man=!arma?'':ar?(i===0?ar[1]:''):i===1?'D':'';persona3(V,o,K,q=>mezcla(K.b,K.a,.5+q/2),(h,l)=>cerca(pr(o[h+l])[2]-pr(o[h+(l==='D'?'I':'D')])[2]),arma,man,l=>!g.G[i]['p'+l].reduce((r,q)=>T>=q[0]?q[2]:r,0).p)});c.drawImage(V.fin(W,H),0,0);
+   C.forEach((o,i)=>{const K=ROPA[i],man=!arma?'':ar?(i===0?ar[1]:''):i===1?'D':'';persona3(V,o,K,q=>mezcla(K.b,K.a,.5+q/2),(h,l)=>cerca(pr(o[h+l])[2]-pr(o[h+(l==='D'?'I':'D')])[2]),arma,man,l=>!g.G[i]['p'+l].reduce((r,q)=>T>=q[0]?q[2]:r,0).p)});c.drawImage(V.fin(W,H),0,0);RL();
    // cuerpos muy juntos: los brazos tapados se ven tenues
    {let j=0;for(let i=1;i<C.length;i++)j=Math.max(j,1-suave((V3.l(V3.s(V3.m(C[i].P,C[i].bas,.6),V3.m(C[0].P,C[0].bas,.6)))-48)/56));if(j>.02){c.globalAlpha=.42*j;c.drawImage(V.brazos(),0,0);c.globalAlpha=1}}}else{
   C.forEach((o,i)=>{const k=ROPA[i],osc=q=>mezcla(k.b,k.a,q);
@@ -1862,12 +1874,13 @@ function guionForma(f,m){ let G0=0; const S=l=>l==='D'?1:-1, otro=l=>l==='D'?'I'
   for(const l of 'DI') for(const k of e['m'+l]) if(k[2].po&&Math.abs(k[2].l[2]-51)<.1&&k[2].l[0]===29) k[2]=SAL[l]; for(const k of e.mD) if(k[0]===500) k[2].m='p'; for(const k of e.mI) if(k[0]===500) k[2].m='a';
   Object.assign(G,e); for(const p of pies){ const d=p.D; p.D=[-p.I[0],p.I[1]]; p.I=[-d[0],d[1]]; } }
  const todos=pies.flatMap(p=>[p.D,p.I]), lim=k=>[Math.min(...todos.map(p=>p[k])),Math.max(...todos.map(p=>p[k]))], [a0,a1]=lim(0), [b0,b1]=lim(1), cx=(a0+a1)/2, cy=(b0+b1)/2;
- return {off,G:[G],pies,hitos:[],arm:[],cen3:f>2?G.pos.map(([a,b,p],i)=>[a,a<0?b:Math.max(b,Math.min(b+350,(G.pos[i+1]||[1e9])[0])),[-p[0],-p[1]]]):[[-9,-9,[-cx,-cy]]],caz:[[-9,-9,0]],an:f>2?200:Math.max(200,a1-a0+70),m,cx,cy,ra:Math.max(...todos.map(p=>Math.hypot(p[0]-cx,p[1]-cy)))+12}; }
+ return {rel:f>2?64:Math.max(...todos.map(p=>Math.hypot(p[0]-cx,p[1]-cy)))+12,off,G:[G],pies,hitos:[],arm:[],cen3:f>2?G.pos.map(([a,b,p],i)=>[a,a<0?b:Math.max(b,Math.min(b+350,(G.pos[i+1]||[1e9])[0])),[-p[0],-p[1]]]):[[-9,-9,[-cx,-cy]]],caz:[[-9,-9,0]],an:f>2?200:Math.max(200,a1-a0+70),m,cx,cy,ra:Math.max(...todos.map(p=>Math.hypot(p[0]-cx,p[1]-cy)))+12}; }
 
 return {lienzo:lienzo3,guion:guionForma,lee,al(a,b){alDibujar=a;alGirar=b}}; })();
 let foL=null, foN=0, foM=0, foG=[], foT=0, foR=0, foK=1, foI=-1, foHasta=0, foDe=0;
 const foPie=(l,t)=>{ let r=null; for(const [a,b,e] of foG[foN*2+foM].G[0]['p'+l]){ if(t<a) break; const k=b<=a?1:Math.min(1,(t-a)/(b-a)), q=k*k*(3-2*k); r=r?[r[0]+(e.p[0]-r[0])*q,r[1]+(e.p[1]-r[1])*q,r[2]+((((e.g-r[2])%360)+540)%360-180)*q]:[...e.p,e.g]; } return r; };
 const foIni=([...document.links].map(a=>a.getAttribute('href')).find(h=>/\?intro$/.test(h))||'./').replace('?intro',''), foHD=$('fo-hd').textContent;
+const foHoraDe=()=>foI>=0?String(FORMAS[foN].p[foM][foI].h||''):'';
 const foHora=h=>h+(/:/.test(h)?'':':00');
 function foPiso(t){ const g=foG[foN*2+foM], x=g.cx, yy=g.cy, ra=g.ra, i=foI, h=FORMAS[foN].p[foM][i].h, pe=Math.max(1,ra/150).toFixed(2), pie=(p,l,o)=>'<path transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+') rotate('+p[2].toFixed(1)+') scale('+pe+')" d="M0-13C6-13 7-6 5.500 0C4.500 5 5.500 7 5 10C4 14-4 14-5 10C-5.500 7-4.500 5-5.500 0C-7-6-6-13 0-13Z" fill="'+(l==='D'?'#ff9d5c':'#6cc3ff')+'" opacity="'+o+'"/>';
  const a=Math.max(0,g.off[i]), pts=l=>{ const q=[]; for(let u=a;u<=t;u+=60) q.push(foPie(l,u).slice(0,2).map(v=>v.toFixed(1)).join(' ')); return '<path d="M'+q.join('L')+'" fill="none" stroke="'+(l==='D'?'#ff9d5c':'#6cc3ff')+'" stroke-width="2" stroke-dasharray="4 4"/>'; };
