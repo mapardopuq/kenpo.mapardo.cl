@@ -380,6 +380,7 @@ posa=function(g,t){const C=cruda(g,t);if(g.PO)C.forEach((o,i)=>cuello(o,i?C[0]:n
  const x=Math.max(0,Math.min(g.SO.length-1,t/PS)),n=Math.floor(x),A=g.SO[n],B=g.SO[Math.min(n+1,g.SO.length-1)],f=x-n;
  C.forEach((o,i)=>{const d=j=>V3.m(A[i][j],B[i][j],f),q=d(0),ex={};if(!i)for(const h of g.AF)if(h){const w=suave(1-Math.abs(t-h.t)/300);if(w>0){q[0]+=h.v[0]*.45*w;q[1]+=h.v[1]*.45*w;if(h.k)ex[h.k]=V3.a(ex[h.k]||[0,0,0],h.v,w)}}for(const k of['P','bas','cab','hD','hI','cD','cI'])o[k]=V3.a(o[k],q);
   [['b','D'],['b','I'],['p','D'],['p','I']].forEach(([k,l],j)=>{const a=o[(k==='b'?'h':'c')+l],x=ex[k+l]||[0,0,0],e=V3.a(V3.a(o[k+l][1],d(2+j*2)),x);o[k+l]=acomoda(a,V3.a(d(1+j*2),x),e,k==='b'?BRZ:PRN);for(const p of o[k+l])if(p[2]<5)p[2]=5})});return C};
+const PEGADAS=new Set(["Mace of Aggression","Triggered Salute","Gift of Destruction","Glancing Salute","Crossing Talon","Obscure Wing","Twirling Wings","Raking Mace","Crossed Twigs","Gripping Talon","Circling the Horizon","Menacing Twirl","Circles of Protection","Circle of Doom","Capturing the Storm","Glancing Spear","Desperate Falcons","Thrusting Lance","Falling Falcon","Fatal Cross","Escape from the Storm","Bowing to Buddha","Unwinding Pendulum","Piercing Lance"]);
 // ---------- convierte los movimientos escritos en una animación ----------
 // ajustes hechos mirando el video: suj = hasta qué paso te sujeta; p = postura del rival antes (a) o después (d) de los golpes; lev = pierna que patea; suelta = cuándo se le cae el arma
 const VN=142;const AJUSTE={'Scraping Hoof':{suj:9,voltea:VN},'Twirling Sacrifice':{suj:2,voltea:VN},
@@ -617,7 +618,7 @@ function guion(d){
  const cams=esCam(),caz=[[-9,-9,cams]];{let z=cams;const lado=((cams-GH(hs[0]))%360+540)%360-180>0?90:-90;d.S.forEach((s,i)=>{if(G[2]){const ts=[...hitos.filter(x=>x.i===i).map(x=>x.t),off[i+1]-60],Cs=ts.map(t=>pose3(G,t));let me=-1e9,b=z;for(let dz=-105;dz<=105;dz+=7){const cR=DH(z+dz+90);let n=0;Cs.forEach((C,j)=>{const x=C.map(o=>{const m=o.v.sue?o.P:V3.m(o.P,o.cab,.4);return m[0]*cR[0]+m[1]*cR[1]});for(const[u,w]of[[0,1],[0,2],[1,2]]){const f=C[u].v.sue||C[w].v.sue?.35:1;n+=f*Math.min(48,Math.abs(x[u]-x[w]))/Cs.length}});n-=Math.abs(dz)*(i?.16:.02);if(n>me){me=n;b=z+dz}}if(Math.abs(b-z)>9||!i){caz.push(i?[off[i]+60,off[i]+850,b]:[-9,-9,b]);z=b}return}if(aj.voltea===VN&&i<aj.suj)return;const h=hitos.filter(x=>x.i===i),tt=h.length?h[0].t:off[i]+700,C=pose3(G,tt),fin=pose3(G,off[i+1]-1).slice(1).find(o=>o.v.sue),q=C[h[0]?.qi||1],m=fin?(o=>{const L=V3.s(o.cab,o.P);return Math.atan2(L[0],-L[1])/RD})(fin):Math.atan2(q.P[0]-C[0].P[0],-(q.P[1]-C[0].P[1]))/RD;let w=giraA(z,m+lado),df=w-z;if(Math.abs(df)>90){const w2=giraA(z,m-lado);if(Math.abs(w2-z)<Math.abs(df))w=w2;df=w-z}if(Math.abs(df)>28){const z2=w-Math.sign(df)*12;caz.push(fin?[off[i]+500,off[i+1]-500,z2]:[off[i]+80,off[i]+900,z2]);z=z2}})}
  function esCam(){if(aj.cam!==undefined)return aj.cam;const g=GH(hs[0]);if(aj.voltea)return g+aj.voltea;let n=0;for(const h of hitos){const C=pose3(G,h.t),q=punto3(C[h.qi],h.n),L=DH(g-90),m=C[h.qi].P,yo=C[0].P;n+=Math.sign((q[0]-(m[0]+yo[0])/2)*L[0]+(q[1]-(m[1]+yo[1])/2)*L[1])*1+(h.l==='I'?.35:-.35)}return g+(n>=-.5?-90:90)}
  // en las técnicas pegadas la cámara busca el lado donde se ven las manos, el golpe y las dos cabezas
- const con=/oso|nelson|llave|estrang|placaje|inmoviliz/i.test(atk);if(con&&!G[2]&&aj.voltea!==VN){const se=Math.sin(9*RD),ce=Math.cos(9*RD);
+ const con=/oso|nelson|llave|estrang|placaje|inmoviliz/i.test(atk)||PEGADAS.has(d.n);if(con&&!G[2]&&aj.voltea!==VN){const se=Math.sin(9*RD),ce=Math.cos(9*RD);
   const esc3=d.S.map((s,i)=>{const h=hitos.filter(x=>x.i===i),ts=[...h.map(x=>[x.t-90,1.3,x]),[off[i]+(off[i+1]-off[i])*.5,.6],[off[i+1]-60,1]];return ts.map(([t,w,x])=>{const C=pose3(G,t),K=[];C.forEach((o,k)=>K.push([en(o.P,o.t,[0,7,0]),en(o.P,o.t,[0,8,48]),9,k,'T'],[en(o.P,o.t,[0,-7,0]),en(o.P,o.t,[0,-8,48]),9,k,'T'],[o.cab,o.cab,12,k,'C'],[o.cD,o.pD[0],10,k,'p'],[o.cI,o.pI[0],10,k,'p']));
    const Q=[];C.forEach((o,k)=>{for(const l of'DI')Q.push([o['b'+l][1],1,k],[V3.m(...o['b'+l],.4),.6,k]);Q.push([V3.a(o.cab,o.c.F,12),.8,k,'C'])});if(x)Q.push([punto3(C[x.qi],x.n),1.6,x.qi,/D$|I$/.test(x.n)?0:0]);return{w,C,K,Q}})});
   const val=(E,z)=>{const c=[Math.sin(z*RD)*ce,-Math.cos(z*RD)*ce,se],R=DH(z+90);let n=0,W=0;for(const{w,C,K,Q}of E){let v=0,m=0;for(const[q,p,k,cl]of Q){m+=p;let vis=1;const a=V3.a(q,c,4),b=V3.a(q,c,150);for(const[p1,q1,r,kk,t]of K){if(kk===k&&cl===t)continue;const e=cercanos(a,b,p1,q1),D=Math.hypot(e[2],e[3],e[4]);if(D<r){vis=0;break}if(D<r+5)vis=Math.min(vis,(D-r)/5)}v+=p*vis}
@@ -644,11 +645,12 @@ function volumen(){const cv=document.createElement('canvas');let gl=null;try{gl=
  function tubo(a,b,r,q,c,B,des,plano){const u=V3.u(V3.s(b,a)),v=V3.u(cruz(u,Math.abs(u[2])<.8?[0,0,1]:[1,0,0])),t=cruz(v,u),g=Math.max(r,q),ns=g<2?6:g<4.5?8:12,CS=cir(ns),luz=B===F,T=g<4.5?TAPC:TAPA;w=0;
   const an=(o,h,k,rr)=>{for(let i=0;i<=ns;i++){const x=CS[i][0]*k,y=CS[i][1]*k,n0=v[0]*x+t[0]*y+u[0]*h,n1=v[1]*x+t[1]*y+u[1]*h,n2=v[2]*x+t[2]*y+u[2]*h;ver(o[0]+n0*rr,o[1]+n1*rr,o[2]+n2*rr,n0,n1,n2,luz,c,des)}};
   if(!plano)for(const[h,k]of T)an(a,h,k,r);an(a,0,1,r);an(b,0,1,q);if(plano!==1)for(let i=T.length;i--;)an(b,-T[i][0],T[i][1],q);cose(B,ns)}
- let G0=[],ab=null;const sube=(B,q)=>{gl.bufferData(gl.ARRAY_BUFFER,B.a.subarray(0,B.n),gl.DYNAMIC_DRAW);for(const[a,b]of q)gl.drawArrays(gl.TRIANGLES,a/6,(b-a)/6)};
- return{get vivo(){return vivo},brazo(x){if(x)ab=[F.n,O.n];else{G0.push([ab[0],F.n,ab[1],O.n])}},
+ let G0=[],H0=[],ab=null;const sube=(B,q)=>{gl.bufferData(gl.ARRAY_BUFFER,B.a.subarray(0,B.n),gl.DYNAMIC_DRAW);for(const[a,b]of q)gl.drawArrays(gl.TRIANGLES,a/6,(b-a)/6)};
+ return{get vivo(){return vivo},cabeza(x){if(x)ab=[F.n];else H0.push([ab[0],F.n])},brazo(x){if(x)ab=[F.n,O.n];else{G0.push([ab[0],F.n,ab[1],O.n])}},
   // solo los brazos, para mostrarlos tenues a través de lo que los tapa
-  brazos(){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);sube(F,G0.map(q=>[q[0],q[1]]));gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);sube(O,G0.map(q=>[q[2],q[3]]));return cv},
-  empieza(p,luz){const o=p([0,0,0]);for(let k=0;k<3;k++){m[k]=o[k];const e=[0,0,0];e[k]=1;const q=p(e);for(let s=0;s<3;s++)m[3+k*3+s]=q[s]-o[s]}L=luz;F.n=O.n=0;G0=[]},
+  brazos(){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);sube(F,G0.map(q=>[q[0],q[1]]));gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);sube(O,G0.map(q=>[q[2],q[3]]));
+   gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(false,false,false,false);sube(F,H0);gl.colorMask(true,true,true,true);gl.depthFunc(gl.EQUAL);gl.enable(gl.BLEND);gl.blendColor(0,0,0,.35);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);sube(F,H0);gl.disable(gl.BLEND);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);return cv},
+  empieza(p,luz){const o=p([0,0,0]);for(let k=0;k<3;k++){m[k]=o[k];const e=[0,0,0];e[k]=1;const q=p(e);for(let s=0;s<3;s++)m[3+k*3+s]=q[s]-o[s]}L=luz;F.n=O.n=0;G0=[];H0=[]},
   cono(a,b,r,q,c,bor,g=1.2,plano,z){tubo(a,b,r,q,col(c),F,0,plano);if(bor){const m=Math.min(r,q);tubo(z?V3.m(a,b,z):a,b,(z?r+(q-r)*z:r)+g,q+g,col(bor),O,Math.min(3.5,.7*Math.sqrt(2*m*g+g*g)),z?2:plano)}},
   // anillos: lista de [centro, eje f, eje r, medio f, medio r]
   anillos(R,c,bor,g=1.4,tapa=1){const ns=16,CS=cir(ns),hz=(e,B,k,des)=>{w=0;const luz=B===F,q=o=>{for(let i=0;i<=ns;i++)ver(o[0],o[1],o[2],0,0,0,false,k,des)};if(tapa)q(R[0][0]);for(const[o,f,r,x,y]of R)for(let i=0;i<=ns;i++){const s=CS[i][0],z=CS[i][1],a=s/x,b=z/y,l=1/Math.hypot(a,b),X=s*(x+e),Y=z*(y+e);ver(o[0]+f[0]*X+r[0]*Y,o[1]+f[1]*X+r[1]*Y,o[2]+f[2]*X+r[2]*Y,(f[0]*a+r[0]*b)*l,(f[1]*a+r[1]*b)*l,(f[2]*a+r[2]*b)*l,luz,k,des)}if(tapa)q(R[R.length-1][0]);cose(B,ns)};hz(0,F,col(c),0);if(bor)hz(g,O,col(bor),3)},
@@ -678,9 +680,9 @@ function persona3(V,o,k,osc,cer,arma,man,patea){
   if(man===l){if(arma==='pistola'){const b=V3.u([d[0],d[1],d[2]*.4]),h=V3.a(N,d,3),y=V3.a(h,[0,0,1],7);V.cono(V3.a(y,b,-5),V3.a(y,b,27),3,3,'#c3ccd9','#15100e');V.cono(y,V3.a(h,[0,0,1],-10),2.8,2.8,'#7d8796','#15100e')}
    else{const up=V3.u(V3.a(V3.a([0,0,1],d,arma==='garrote'?1.3:.9),o.t.F,.2)),L=arma==='garrote'?62:26;V.cono(V3.a(N,up,-7),V3.a(N,up,L),arma==='garrote'?3:2.2,arma==='garrote'?3:1.2,arma==='garrote'?'#c08a4a':'#dfe6ee','#15100e',.9)}}V.brazo(0)}
  // cabeza
- const L=q=>en(o.cab,o.c,q);V.cono(V3.m(o.P,o.bas,.93),L([-1,0,-8]),6.2,6,PIEL3,PB3,.8);V.cono(o.cab,L([6,0,-8]),12.5,8.4,PIEL3,PB3,1);V.cono(L([9,0,0]),L([15,0,-1]),3.2,1.8,PIEL3,PB3,.7);
+ const L=q=>en(o.cab,o.c,q);V.cono(V3.m(o.P,o.bas,.93),L([-1,0,-8]),6.2,6,PIEL3,PB3,.8);V.cabeza(1);V.cono(o.cab,L([6,0,-8]),12.5,8.4,PIEL3,PB3,1);V.cono(L([9,0,0]),L([15,0,-1]),3.2,1.8,PIEL3,PB3,.7);
  for(const s of[-1,1]){V.cono(L([-.5,12.6*s,-1.5]),L([-1,12.4*s,-4]),2.6,1.7,PIEL3,PB3,.8);V.cono(L([11.6,4.5*s,2]),L([11.6,4.5*s,2.6]),1.6,1.6,'#23150f');V.cono(L([14,s*2.6,-8]),L([14.3,0,-8.4]),.55,.55,'#7a4632')}
- for(const q of PELO)V.cuadro(q.map(L),k.pelo)}
+ for(const q of PELO)V.cuadro(q.map(L),k.pelo);V.cabeza(0)}
 // ---------- dibujo ----------
 const ROPA=[{a:'#f4eee4',b:'#cfc4b4',r:'#83776a',pelo:'#5a3a22'},{a:'#4d5cc4',b:'#36429a',r:'#1b2360',pelo:'#201613'},{a:'#a84848',b:'#7d3131',r:'#4a1a1a',pelo:'#3a2a20'}],PIEL3='#dca57f',PB3='#8c5b3f',MAR={D:'#ff9d5c',I:'#6cc3ff'};
 const mezcla=(a,b,q)=>{const n=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),A=n(a),B=n(b);return'rgb('+A.map((x,i)=>Math.round(x+(B[i]-x)*q)).join()+')'},cerca=x=>suave(.5+x/12);
@@ -708,7 +710,7 @@ function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0
    if(arma&&ar&&ar[1]===null){const q=Math.min(1,(T-ar[0])/480),p=V3.m(ar[2],ar[3],q);p[2]=ar[2][2]+(4-ar[2][2])*q*q;const y=(ar[4]+90+q*200)*RD,L=arma==='garrote'?31:13,u=[Math.sin(y),-Math.cos(y),0];V.cono(V3.a(p,u,-L),V3.a(p,u,L),2.8,2.8,arma==='garrote'?'#c08a4a':arma==='pistola'?'#aab4c4':'#dfe6ee','#15100e',.9)}
    C.forEach((o,i)=>{const K=ROPA[i],man=!arma?'':ar?(i===0?ar[1]:''):i===1?'D':'';persona3(V,o,K,q=>mezcla(K.b,K.a,.5+q/2),(h,l)=>cerca(pr(o[h+l])[2]-pr(o[h+(l==='D'?'I':'D')])[2]),arma,man,l=>!g.G[i]['p'+l].reduce((r,q)=>T>=q[0]?q[2]:r,0).p)});c.drawImage(V.fin(W,H),0,0);
    // cuerpos muy juntos: los brazos tapados se ven tenues
-   {let j=0;for(let i=1;i<C.length;i++)j=Math.max(j,1-suave((V3.l(V3.s(V3.m(C[i].P,C[i].bas,.6),V3.m(C[0].P,C[0].bas,.6)))-40)/26));if(j>.02){c.globalAlpha=.42*j;c.drawImage(V.brazos(),0,0);c.globalAlpha=1}}}else{
+   {let j=0;for(let i=1;i<C.length;i++)j=Math.max(j,1-suave((V3.l(V3.s(V3.m(C[i].P,C[i].bas,.6),V3.m(C[0].P,C[0].bas,.6)))-48)/56));if(j>.02){c.globalAlpha=.42*j;c.drawImage(V.brazos(),0,0);c.globalAlpha=1}}}else{
   C.forEach((o,i)=>{const k=ROPA[i],osc=q=>mezcla(k.b,k.a,q);
    const m=pr(V3.m(V3.m(o.pD[1],o.pI[1],.5),o.v.sue?o.cab:o.P,.5).map((v,j)=>j===2?0:v));c.fillStyle='#0005';c.beginPath();c.ellipse(m[0],m[1],(o.v.sue?80:34)*S,8*S,0,0,7);c.fill();
    const cd=pr(o.P)[2];
