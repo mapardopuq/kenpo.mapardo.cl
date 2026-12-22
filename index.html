@@ -280,6 +280,7 @@ const valores=(p,t)=>{const v={};for(const c of CAMPOS)v[c]=lee(p[c],t);return v
 // extremidades: cada objetivo da [articulación media, punta]
 function brazo3(o,l,e,otro){const s=l==='D'?1:-1,H=o['h'+l],polo=V3.a(V3.a([0,0,-1],o.t.R,.3*s),o.t.F,-.15),loc=q=>en(o.P,o.t,[q[0],q[1]*s,q[2]]);
  if(e.l)return hueso2(H,loc(e.l),BRZ,e.alto?V3.a(o.t.R.map(x=>x*s),[0,0,.5]):polo);
+ if(e.jt){const O=otro[0];return hueso2(H,en(O.P,O.t,e.jt),BRZ,polo)}
  const q=e.w||punto3(e.yo?o:otro[e.de||0],e.a);
  if(e.nel){const O=otro[0],ax=en(O.P,O.t,[4,19*s,42]),c=V3.a(H,V3.u(V3.s(ax,H)),BRZ[0]),y=en(O.cab,O.c,[-10,3*s,-8]);return[c,V3.a(c,V3.u(V3.s(y,c)),Math.min(BRZ[1],V3.l(V3.s(y,c))))]}
  if(e.k==='codo'){const u=V3.u(V3.s(q,H)),c=V3.a(H,u,BRZ[0]),z=V3.u(V3.a(V3.s(en(o.P,o.t,[16,-4*s,50]),c),[0,0,1],e.sube?30:0));return[c,V3.a(c,z,BRZ[1])]}
@@ -336,7 +337,7 @@ function cercanos(p1,q1,p2,q2){const x1=q1[0]-p1[0],y1=q1[1]-p1[1],z1=q1[2]-p1[2
 const PIEZAS=['T+','T-','C','brD','anD','muD','caD','brI','anI','muI','caI'];
 function solido(g){
  const fin=g.off[g.off.length-1]-1,nC=g.G.length,N=Math.ceil(g.CR.length/2),base=[...Array(N)].map((_,n)=>g.CR[n*2].map((o,i)=>{const r={...o};for(const k of['bD','bI','pD','pI']){const[a,x]=o.q[k];r[k]=hueso2(a,x,k[0]==='b'?BRZ:PRN,polo(g,i,k,Math.min(fin,n*PS)));for(const p of r[k])if(p[2]<5)p[2]=5}return r}));base.forEach(C=>C.forEach((o,i)=>cuello(o,i?C[0]:null)));g.CR=null;
- const toca=(i,k,t)=>{let r=null;for(const[a,,e]of g.G[i][k]){if(t<a-40)break;r=e}return r&&(r.a||r.w)?r:null};const med=e=>e&&!e.yo&&/codo|ante|rodilla/.test(e.k||'');
+ const toca=(i,k,t)=>{let r=null;for(const[a,,e]of g.G[i][k]){if(t<a-40)break;r=e}return r&&(r.a||r.w||r.jt)?r:null};const med=e=>e&&!e.yo&&/codo|ante|rodilla/.test(e.k||'');
  // D[n][i] = [tronco, codoD, manoD, codoI, manoI, rodillaD, pieD, rodillaI, pieI] como corrimientos
  let D=base.map(()=>Array.from({length:nC},()=>Array.from({length:9},()=>[0,0,0])));const PT=[['b','D'],['b','I'],['p','D'],['p','I']];
  for(let vuelta=0;vuelta<3;vuelta++){const mem={},R=[];
@@ -425,6 +426,9 @@ for(const[n,p]of Object.entries({
 AJUSTE['Repeated Devastation']={suj:.5,p:{2:{a:[[1,'pie',{dist:36,man:'DI'}]]}}};
 // en el video estas no terminan tendido: queda doblado o en cuatro
 for(const[n,i]of[['Cross of Destruction',4],['Evading the Storm',4],['Brushing the Storm',5],['Unfolding the Dark',2],['Fatal Cross',3]]){const d=DATOS.find(d=>d.n===n);if(d&&!d.S)delete d.s[i].c}
+// agarres que dicen los pasos y muestra el video: mano tuya · blanco · dónde la llevas (c al frente, t a tu cadera, b abajo, a arriba, h contra tu pecho, p solo apoyas la mano)
+const LLEVA={c:[33,9,38],t:[12,20,8],b:[30,14,10],a:[22,12,68],h:[15,6,40],l:[24,6,-6]};
+const AGARRES={};for(const[n,t]of Object.entries({"Captured Twigs":"1.I.antebrazoD.p","The Grasp of Death":"3.D.munecaD.t 4.I.munecaD.t","Attacking Mace":"2.I.munecaD.c 3.D.munecaD.t 4.I.munecaD.c","Deflecting Hammer":"2.I.codoD.p","Triggered Salute":"1.I.manoD.h","Gift of Destruction":"3.I.antebrazoD.c","Locking Horns":"2.I.munecaD.b","Five Swords":"1.I.munecaD.c","Crossing Talon":"1.D.munecaD.c 2.D.munecaD.t","Striking Serpent’s Head":"2.I.nuca.p","Twirling Wings":"3.D.muneca*.c","Snapping Twig":"1.I.manoI.h 2.D.munecaI.c","Evading the Storm":"1.D.munecaD.c 2-3.D.munecaD.t","Calming the Storm":"2.D.munecaD.c 3.I.munecaD.c","Shield and Sword":"3.D.hombroI.p","Bow of Compulsion":"1.I.munecaD.p","Sleeper":"2.I.hombroD.p 3.I.hombroD.p","Spiraling Twig":"2.D.munecaD.p 2.I.munecaD.p 5.D.munecaD.t","Thrusting Wedge":"2.I.munecaD.b","Repeated Devastation":"3.I.muneca*.c","Raking Mace":"1.I.munecaD.c","Snaking Talon":"1-2.D.munecaD.c 3.D.munecaD.t","Shield and Mace":"2.I.hombroD.p 3.I.munecaD.b","Tripping Arrow":"1.I.hombroD.p 3.I.munecaD.h 4.I.munecaD.h","Returning Storm":"2.D.munecaD.c","Twist of Fate":"1-2.D.munecaI.c 1-2.I.munecaD.c 4.I.munecaD.l","Flashing Mace":"4.I.munecaD.c","Gripping Talon":"1-4.I.munecaI.t 5.I.munecaI.c 6.I.munecaI.t","Destructive Twins":"5.I.munecaI.t","Circling Destruction":"1.I.munecaI.c","Broken Gift":"1-3.I.munecaD.a","Heavenly Ascent":"2.I.munecaD.t","Taming the Mace":"2.I.hombroD.p","Cross of Death":"2.D.muneca*.c","Glancing Spear":"3.I.hombroD.p","Circling Fans":"3.D.muneca*.b","Raining Lance":"1.I.munecaD.c 2.D.munecaD.b","Protecting Fans":"2.D.munecaD.t","Glancing Lance":"2.D.brazoD.p","Dominating Circles":"2.D.munecaD.c","Destructive Fans":"1.I.hombroD.p","Thrusting Lance":"2.D.munecaD.c","Blinding Sacrifice":"4.I.mandibulaD.p","Entwined Lance":"1.D.munecaD.b 2.I.munecaD.c","Falling Falcon":"0-2.D.munecaD.h","Circling Windmills":"4.I.munecaD.t","Piercing Lance":"1.D.munecaD.c","Twisted Rod":"1-3.I.munecaD.a","Cross of Destruction":"0-1.D.munecaD.p 0-1.I.munecaI.p 2-3.D.munecaD.c 2.I.munecaI.t 3.I.munecaI.c","Fallen Cross":"0-1.D.munecaD.p 0-1.I.munecaI.p 2-3.D.munecaD.c 2-3.I.munecaI.c","Lone Kimono":"1.I.manoI.p","Twin Kimono":"1.I.manoD.p"}))for(const x of t.split(' ')){const[p,m,b,k]=x.split('.'),[i,j=i]=p.split('-').map(Number);for(let q=i;q<=j;q++)((AGARRES[n]??={})[q]??={})[m]=[b,k]}
 const GH=h=>{const[a,b]=h.split(':');return(+a%12)*30+(b?15:0)},DH=g=>[Math.sin(g*RD),-Math.cos(g*RD)],giraA=(de,a)=>de+(((a-de)%360+540)%360-180);
 const BLOQ=/^(bloqueo|desv[ií]o|bloqueos)/i,CONTROL=/^(palanca|llave|tir[oó]n|ambas manos|manos juntas|doble tir|levanta|giro de tob|ambos pulg|serpiente|interior|su propio)/i;
 function agarre(atk,l){const a=atk||'',de=/por detr[aá]s|desde atr[aá]s|por la espalda/i.test(a);
@@ -454,6 +458,8 @@ const TIPO=(w,t)=>{const q=w.toLowerCase();
  if(/^(patad|bola|canto|tal[oó]n (derecho|izquierdo))/.test(q))return{k:'pie',lat:/canto|circular/.test(q),f:9};
  const m=/espada|corte/.test(q)?'e':/pu[ñn]|rev[eé]s|martillo|nudillo|gancho/.test(q)?'p':/arma|garrote/.test(q)?'x':'a';
  return{k:'mano',m,dos:/^ambas|^puños|^dedos hacia atr/.test(q),alto:/espada|martillo|arma|garrote/.test(q),rev:/rev[eé]s|invertida/.test(q),f:m==='e'||/dedos/.test(q)?13:/antebrazo/.test(q)?2:7}};
+// donde te sujeta o lo sujetas, el rival queda al alcance del brazo
+for(const[n,i,dist]of[['Circling Destruction',1,66],['Returning Storm',2,72],['Striking Serpent’s Head',2,66],['Five Swords',1,86]]){const p=(AJUSTE[n]??={}).p??={},q=p[i]??={};q.d=[...(q.d||[]),[1,'pie',{dist,man:'DI'}]]}
 function guion(d){
  if(d.G3!==undefined)return d.G3;if(!d.S)prepara(d);if(!d.S.length)return d.G3=null;
  const aj=AJUSTE[d.n]||{},atk=d.atk||'',hs=d.r.split('+'),k1=d.k_||1,pz=p=>[(p[0]-d.c0[0])/k1,(p[1]-d.c0[1])/k1],G=[],P=()=>Object.fromEntries([...CAMPOS,'mD','mI','pD','pI'].map(c=>[c,[]]));
@@ -483,13 +489,16 @@ function guion(d){
  d.S.forEach((s,i)=>s.gs.forEach((g,j)=>sig.push({i,j,dos:g.t[0]==='2',g})));
  const quien=g=>{const dos=!!g.antes.dos;return dos&&G[2]?2:1};
  let lanzado={},paso=0;const suj=()=>aj.suj===1||aj.suj>paso;const preso=()=>/llave de cabeza/.test(atk)&&!(aj.suj>1&&paso>=aj.suj)&&(ult(G[1],'mD').a||ult(G[1],'mI').a);
- d.S.forEach((s,i)=>{const t0=T;paso=i;off.push(t0);let t=150;const PO=aj.p?.[i]||{};const sue=aj.yo?.[i]==='suelo';const kicks=s.ac.filter(q=>q.k),pasos=s.ac.filter(q=>!q.k),fI=pz(s.fin.I),fD=pz(s.fin.D),A=s.ang||{I:0,D:0};
+ d.S.forEach((s,i)=>{const t0=T,AGi=AGARRES[d.n]?.[i]||{};paso=i;off.push(t0);let t=150;const PO=aj.p?.[i]||{};const sue=aj.yo?.[i]==='suelo';const kicks=s.ac.filter(q=>q.k),pasos=s.ac.filter(q=>!q.k),fI=pz(s.fin.I),fD=pz(s.fin.D),A=s.ang||{I:0,D:0};
   const yo=a,peso=s.st==='g'?.75:s.st[0]==='f'?.58:.5,del=/D$/.test(s.st)?'D':/I$/.test(s.st)?'I':'',cen=del?V2(fD,fI,del==='D'?1-peso:peso):V2(fD,fI,.5);
   const y1=giraA(ult(a,'yaw'),s.cara+(s.st[0]==='n'?(A.I+A.D)/2-s.cara:s.st==='x'?(A.D+A.I)/2-s.cara:0)*.8),q0=t0+100,q1=t0+(pasos.length?800:500);
   const sep=Math.hypot(fI[0]-fD[0],fI[1]-fD[1]),alt=Math.min(kneel&&i===0?60:hh[s.st]??90,sep>40?Math.sqrt(Math.max(900,102*102-(sep/2)**2)):100);
   pon1(a,{pos:cen,h:i===0&&!pasos.length?100:alt,yaw:y1,tw:0,lean:preso()?58:i===0&&!pasos.length&&!s.gs.length?ult(a,'lean'):s.st==='k'?8:4,lad:0,cy:Math.max(-70,Math.min(70,(((s.cara-y1)%360+540)%360-180))),cp:0},q0,q1);
   if(aj.yo?.[i]==='cuatro'){for(const c of['pos','h','yaw','lean','sue','cp','cy'])a[c].pop();const y=giraA(ult(a,'yaw'),s.cara+180),F=DH(y),R=[Math.cos(y*RD),Math.sin(y*RD)],p=a.ts;pon1(a,{pos:p,h:50,yaw:y,lean:84,sue:0,cp:-14,cy:0},q0,q0+650);for(const l of'DI')a['p'+l].push([q0,q0+650,{p:[p[0]-F[0]*44+R[0]*LADO(l)*11,p[1]-F[1]*44+R[1]*LADO(l)*11],g:y}]);t=800}else if(sue){for(const c of['pos','h','yaw','lean','sue','cp'])a[c].pop();pon1(a,{pos:a.ts,h:15,lean:-62,sue:1,cp:30},q0,q0+1)}else for(const l of'DI'){const f=pz(s.fin[l]),u=ult2(a,l),mv=Math.hypot(u[0]-f[0],u[1]-f[1]),np=pasos.findIndex(q=>q.f===l),b=pasos.length>1&&np>0?200:0;a['p'+l].push([q0+b,q1+b,{p:f,g:A[l],sube:mv>8?9:0}])}
-  if(aj.yo?.[i]==='cuatro'){const w=[58,17,6-50],K=marco(0,84,0),v=[17,-w[0],w[2]];const l=[V3.d(v,K.F),V3.d(v,K.R),V3.d(v,K.U)];for(const q of'DI')a['m'+q].push([t0+150,t0+700,{l,m:'a'}])}else if(i>0||pasos.length||s.gs.length)for(const l of'DI'){const w=ult(a,'m'+l);if(!w.fijo&&!(i===0&&!s.gs.length)&&(w.l!==GUA[l].l))a['m'+l].push([t0+120,t0+650,GUA[l]])}
+  if(aj.yo?.[i]==='cuatro'){const w=[58,17,6-50],K=marco(0,84,0),v=[17,-w[0],w[2]];const l=[V3.d(v,K.F),V3.d(v,K.R),V3.d(v,K.U)];for(const q of'DI')a['m'+q].push([t0+150,t0+700,{l,m:'a'}])}else if(i>0||pasos.length||s.gs.length)for(const l of'DI'){const w=ult(a,'m'+l);if(w.ag&&AGi[l]?.[0]===w.ag)continue;if(!w.fijo&&!(i===0&&!s.gs.length)&&(w.l!==GUA[l].l))a['m'+l].push([t0+120,t0+650,GUA[l]])}
+  const toma=(l,s0,s1,otra)=>{let[b,k]=AGi[l];const r=G[1];if(k!=='p'&&(r.fijaM))return;if(b.endsWith('*')){const C=esq(s0),h=C[0]['h'+l];b=b.slice(0,-1)+(V3.l(V3.s(C[1].bD[1],h))<=V3.l(V3.s(C[1].bI[1],h))?'D':'I')}const u=ult(a,'m'+l);if(otra||!(u.ag===AGi[l][0]&&u.k0===k))a['m'+l].push([s0,s1,{a:b,de:0,m:'p',f:3,ag:AGi[l][0],k0:k}]);if(k!=='p'){const X=b.slice(-1),j=LLEVA[k],q=ult(r,'m'+X);if(otra||!(q.ag&&q.k0===k))r['m'+X].push([s0,s1,{jt:[j[0],j[1]*LADO(l),j[2]],m:'a',ag:1,k0:k,de:l}])}};
+  if(i)for(const q of'DI'){const u=ult(G[1],'m'+q);if(u.ag&&!AGi[u.de])G[1]['m'+q].push([t0+150,t0+650,{l:[14,20,10],m:'a',herido:1}])}
+  const pega0=l=>s.gs.some(g=>{const w=TIPO(g.w,g.t);return!/pie|rodilla|cabeza|hombro/.test(w.k)&&(w.dos||(/izquierd/i.test(g.w)&&!/derech/i.test(g.w)?'I':'D')===l)});for(const l in AGi)if(!pega0(l))toma(l,t0+180,t0+620);
   if(pasos.length)t+=kicks.length?650:250;
   const ev=[];let ki=0;s.gs.forEach((g,k)=>ev.push({g,k,kick:g.pie&&kicks[ki]?kicks[ki++]:null}));while(ki<kicks.length)ev.push({kick:kicks[ki++]});
   G.slice(1).forEach((p,x)=>{if(!p.goles||!lanzado[x]||!/combinaci| y (pat|pu[nñ])/.test(p.at))return;let te=t;for(const e of ev){const w=e.g&&TIPO(e.g.w,e.g.t);if(e.g&&quien(e.g)===x+1&&w.b){const m=e.g.t.replace(/^2/,''),lp=/^(pierna|pie|tobillo|rodilla)/.test(m),l=m.slice(-1),ky=(lp?'p':'m')+l;if(/[DI]/.test(l)&&!p.hecho[ky]&&(lp||/^(brazo|codo|ante|mun)/.test(m)))lanza(p,x,t0+te+300,l,lp,'')}te+=e.kick?950:750}});
@@ -510,13 +519,14 @@ function guion(d){
   ev.forEach((e,n)=>{const te=t0+t,K=!!e.kick,tc=te+(K?200:0)+380;t+=K?950:750;
    if(!e.g){const q=pz(e.kick.a),f=e.kick.f,sp=ult2(a,f==='D'?'I':'D'),v=DH(e.kick.g);a['p'+f].push([te,te+280,{cam:v}],[te+280,tc,{w:[q[0]+v[0]*10,q[1]+v[1]*10,95],f:2}],[tc+130,te+930,{p:pz(s.fin[f]),g:A[f]}]);pon1(a,{pos:V2(ult(a,'pos'),sp,.6),lean:-9},te,tc-120);pon1(a,{pos:cen,lean:4},tc+130,te+930);return}
    const g=e.g,qi=quien(g),r=G[qi],tn=g.t.replace(/^2/,''),w=TIPO(g.w,tn),de=qi-1;golpe3({s,i,g,qi,r,tn,w,de,te,tc,e,cen,alt,A,n:ev[n+1],t0})});
+  for(const l in AGi)if(pega0(l))toma(l,t0+t-160,t0+t+260);
   {const y=aj.yo?.[i],p=ult(a,'pos'),F=DH(ult(a,'yaw')),R=[Math.cos(ult(a,'yaw')*RD),Math.sin(ult(a,'yaw')*RD)];if(y==='rueda')a.h.push([t0+150,t0+500,58],[t0+900,t0+1300,alt]),a.lean.push([t0+150,t0+650,180],[t0+650,t0+650,-180],[t0+650,t0+1250,4]);
    if(y==='cae'){const q=[p[0]-F[0]*42,p[1]-F[1]*42];a.ts=q;pon1(a,{pos:q,h:15,lean:-62,cp:30,sue:1},t0+1500,t0+2100);for(const l of'DI')a['p'+l].push([t0+1500,t0+2100,{p:[q[0]+F[0]*62+R[0]*LADO(l)*12,q[1]+F[1]*62+R[1]*LADO(l)*12],g:0}])}}
   if(/salt/i.test(s.t+' '+s.d)&&!aj.yo?.[i]&&aj.salto!==0){const h=ev.find(e=>e.kick),k=h?ev.indexOf(h):-1,x=k>=0?t0+150+(kicks.length&&pasos.length?650:pasos.length?250:0)+ev.slice(0,k).reduce((q,e)=>q+(e.kick?950:750),0):t0+100;a.sa.push([x,x+330,20],[x+430,x+760,0])}
   for(const[q,n,o]of PO.d||[]){if(n==='cae'){const u=ev.filter(e=>e.g&&quien(e.g)===q).pop();tumba(G[q],t0+t-100,t0+t+450,o?.ab??0,sig.find(z=>z.i>i&&(z.dos?2:1)===q),i);t+=o?.y?0:120}else postura(G[q],n,t0+t-120,t0+t+400,o)}
   G.slice(1).forEach((p,x)=>{if(p.suelo||p.fija||s.cae&&(s.cae.dos&&G[2]?2:1)===x+1||!(ult(p,'mD').a||ult(p,'mI').a))return;const b=ult(p,'pos'),c=ult(a,'pos'),vx=c[0]-b[0],vy=c[1]-b[1];if(Math.hypot(vx,vy)<14)return;const w=giraA(ult(p,'yaw'),Math.atan2(vx,-vy)/RD);if(Math.abs(w-ult(p,'yaw'))>22){pon1(p,{yaw:w},t0+t,t0+t+500);pies(p,t0+t,t0+t+500)}});
   if(G[2])G.slice(1).forEach(p=>{if(p.suelo||ult(p,'mD').a||ult(p,'mI').a)return;const c=ult(a,'pos'),b=ult(p,'pos'),D=Math.hypot(b[0]-c[0],b[1]-c[1]),m=p.fija?p.fija.D*.8:68;if(D<m){const v=V3.u([b[0]-c[0]||.1,b[1]-c[1],0]);const T0=t0+t+(PO.d?300:0);pon1(p,{pos:[c[0]+v[0]*m,c[1]+v[1]*m]},T0,T0+420);pies(p,T0,T0+420)}});
-  if(s.cae){const u=s.gs.length?s.gs[s.gs.length-1]:null,qi=s.cae.dos&&G[2]?2:1,ne=sig.find(q=>q.i>i&&(q.dos?2:1)===qi&&!TIPO(q.g.w,q.g.t).fijo),ab=u&&/nuca|columna|espalda|coxis|omoplato/.test(u.t)||ne&&/^2?(nuca|columna|espalda|coxis|omoplato|rinon|corva)/.test(ne.g.t)||/boca abajo|de cara|bruces/i.test(s.t+s.d);tumba(G[qi],t0+t-100,t0+t+450,ab,sig.find(q=>q.i>i&&(q.dos?2:1)===qi),i);t+=150}
+  if(s.cae){const u=s.gs.length?s.gs[s.gs.length-1]:null,qi=s.cae.dos&&G[2]?2:1,ne=sig.find(q=>q.i>i&&(q.dos?2:1)===qi&&!TIPO(q.g.w,q.g.t).fijo),ab=u&&/nuca|columna|espalda|coxis|omoplato/.test(u.t)||ne&&/^2?(nuca|columna|espalda|coxis|omoplato|rinon|corva)/.test(ne.g.t)||/boca abajo|de cara|bruces/i.test(s.t+s.d);tumba(G[qi],t0+t-100,t0+t+450,ab,sig.find(q=>q.i>i&&(q.dos?2:1)===qi),i);t+=150;if(qi===1)for(const l in AGi){t+=300;toma(l,t0+t-160,t0+t+260,1);pon1(a,{lean:Math.max(ult(a,'lean'),30),h:Math.min(ult(a,'h'),76)},t0+t-160,t0+t+260);t+=120}}
   T+=Math.max(2700,t+900)});
  off.push(T);
  function V2(p,q,k){return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]}
@@ -528,7 +538,7 @@ function guion(d){
   const yw=giraA(ult(p,'yaw'),hacia+(o.esp?180:0)+(o.g||0)),D=Math.hypot(b[0]-c[0],b[1]-c[1]),m=o.dist||Math.max(D,o.esp?62:Q.D);
   if(o.lean)Q.lean=o.lean;const lean=Q.lean,L=marco(yw,lean,0),F=DH(yw),R=[Math.cos(yw*RD),Math.sin(yw*RD)],w=[F[0]*Q.m[0]+R[0]*Q.m[1],F[1]*Q.m[0]+R[1]*Q.m[1],Q.m[2]-Q.h],l=[V3.d(w,L.F),V3.d(w,L.R),V3.d(w,L.U)];
   p.fija=n==='pie'?0:Q;pon1(p,{pos:[c[0]+v[0]*m,c[1]+v[1]*m],h:Q.h,yaw:yw,lean,cp:Q.cp,lad:0,tw:0,cy:0,cl:0},t0,t1);pies(p,t0,t1);
-  for(const q of'DI')if(!(o.man||'').includes(q))p['m'+q].push([t0,t1,{l:o.m&&o.m[q]||l,m:'a',herido:1}]);
+  for(const q of'DI')if(!(o.man||'').includes(q)&&!ult(p,'m'+q).ag)p['m'+q].push([t0,t1,{l:o.m&&o.m[q]||l,m:'a',herido:1}]);
   p.alza=o.pierna;if(o.pierna){const z=[c[0]+v[0]*24,c[1]+v[1]*24,66];p['p'+o.pierna].push([t1,t1+420,{w:z,f:2,g:yw}])}}
  function tumba(p,t0,t1,ab,nx,i){const c=ult(a,'pos'),b=ult(p,'pos'),sg=nx&&d.S[nx.i]?((x)=>[(x.fin.I[0]+x.fin.D[0])/2,(x.fin.I[1]+x.fin.D[1])/2])({fin:{I:pz(d.S[nx.i].fin.I),D:pz(d.S[nx.i].fin.D)}}):c;
   let v=V3.u([b[0]-c[0],b[1]-c[1],0]);const l=[-v[1],v[0]];// cae cruzado frente a ti para que el siguiente golpe alcance
@@ -587,7 +597,7 @@ function guion(d){
   // --- reacción del rival ---
   const t2=tc+260,des=g.des;
   if(r.fija)pon1(r,{cp:r.fija.cp+(ult(r,'cp')>r.fija.cp?-10:12)},tc,t2);else if(!r.suelo){const br=/^(brazo|codo|antebrazo|muneca)$/.test(b),pr=/^(pierna|rodilla|corva|tobillo|muslo|pie)$/.test(b);
-   if(br&&!w.fijo){if(!ult(r,'m'+(lt||'D')).a||w.b||des[lt||'D']==='abajo'){const D=lt||'D',lat=g.dir==='l'?-1:g.dir==='r'?1:0,sD=LADO(D);r['m'+D].push([tc+30,t2+60,{l:[38,10+lat*-1*sD*-14,g.dir==='d'||/d/.test(g.dir)?18:g.dir==='u'?66:34],m:'a'}]);pon1(r,{tw:lat*16},tc,t2)}}
+   if(br&&!w.fijo){if(ult(r,'m'+(lt||'D')).ag);else if(!ult(r,'m'+(lt||'D')).a||w.b||des[lt||'D']==='abajo'){const D=lt||'D',lat=g.dir==='l'?-1:g.dir==='r'?1:0,sD=LADO(D);r['m'+D].push([tc+30,t2+60,{l:[38,10+lat*-1*sD*-14,g.dir==='d'||/d/.test(g.dir)?18:g.dir==='u'?66:34],m:'a'}]);pon1(r,{tw:lat*16},tc,t2)}}
    else if(br);
    else if(pr&&aj.lev);else if(pr){if(r.pD[r.pD.length-1][2].a||r.pI[r.pI.length-1][2].a);else pon1(r,{h:b==='pie'||w.b?86:71,lean:Math.min(40,ult(r,'lean')+12),lad:lt==='D'?10:lt==='I'?-10:0},tc,t2)}
    else if(/ingle|vejiga/.test(b))pon1(r,{lean:44,h:81,cp:4,lad:0,cl:0},tc,t2);
@@ -595,7 +605,7 @@ function guion(d){
    else if(/nuca|espalda|columna|coxis|mastoides/.test(b))pon1(r,{lean:/columna|coxis|espalda/.test(b)&&w.k==='rodilla'?-16:Math.max(40,Math.min(70,ult(r,'lean')+22)),h:79,cp:8},tc,t2);
    else if(w.k==='rodilla')pon1(r,{lean:30,h:82,cp:-26},tc,t2);
    else pon1(r,{lean:Math.min(16,Math.max(-9,ult(r,'lean')-16)),h:86,cp:/menton|garganta|nariz|ojos/.test(b)?-28:-8,cl:g.dir==='l'||lt==='I'?-24:g.dir==='r'||lt==='D'?24:0},tc,t2);
-   if(!br)for(const m of'DI'){const u=ult(r,'m'+m);if(suj()||u.a&&des[m]==='agarra'&&!pie===!pie&&r.agarra&&r.man.includes(m))continue;if(u.a||!u.herido)r['m'+m].push([tc+60,t2+120,{l:/ingle|vejiga|plexo|costillas/.test(b)?[17,3,6]:pr?[20,15,14]:[20,13,26],m:'a',herido:1}])}}
+   if(!br)for(const m of'DI'){const u=ult(r,'m'+m);if(suj()||u.ag||u.a&&des[m]==='agarra'&&!pie===!pie&&r.agarra&&r.man.includes(m))continue;if(u.a||!u.herido)r['m'+m].push([tc+60,t2+120,{l:/ingle|vejiga|plexo|costillas/.test(b)?[17,3,6]:pr?[20,15,14]:[20,13,26],m:'a',herido:1}])}}
   else pon1(r,{cp:ult(r,'cp')>0?-6:8},tc,t2)}
  if(aj.suelta){const[i,q]=aj.suelta,t=(hitos.filter(h=>h.i===i)[q||0]?.t||off[i]+500)+120,o=pose3(G,t)[1];arm.push([t,null,[...o.bD[1]],[o.bD[1][0]+o.t.R[0]*46-o.t.F[0]*14,o.bD[1][1]+o.t.R[1]*46-o.t.F[1]*14,4],o.v.yaw])}
  const cams=esCam(),caz=[[-9,-9,cams]];{let z=cams;const lado=((cams-GH(hs[0]))%360+540)%360-180>0?90:-90;d.S.forEach((s,i)=>{if(G[2]){const ts=[...hitos.filter(x=>x.i===i).map(x=>x.t),off[i+1]-60],Cs=ts.map(t=>pose3(G,t));let me=-1e9,b=z;for(let dz=-105;dz<=105;dz+=7){const cR=DH(z+dz+90);let n=0;Cs.forEach((C,j)=>{const x=C.map(o=>{const m=o.v.sue?o.P:V3.m(o.P,o.cab,.4);return m[0]*cR[0]+m[1]*cR[1]});for(const[u,w]of[[0,1],[0,2],[1,2]]){const f=C[u].v.sue||C[w].v.sue?.35:1;n+=f*Math.min(48,Math.abs(x[u]-x[w]))/Cs.length}});n-=Math.abs(dz)*(i?.16:.02);if(n>me){me=n;b=z+dz}}if(Math.abs(b-z)>9||!i){caz.push(i?[off[i]+60,off[i]+850,b]:[-9,-9,b]);z=b}return}const h=hitos.filter(x=>x.i===i),tt=h.length?h[0].t:off[i]+700,C=pose3(G,tt),fin=pose3(G,off[i+1]-1).slice(1).find(o=>o.v.sue),q=C[h[0]?.qi||1],m=fin?(o=>{const L=V3.s(o.cab,o.P);return Math.atan2(L[0],-L[1])/RD})(fin):Math.atan2(q.P[0]-C[0].P[0],-(q.P[1]-C[0].P[1]))/RD;let w=giraA(z,m+lado),df=w-z;if(Math.abs(df)>90){const w2=giraA(z,m-lado);if(Math.abs(w2-z)<Math.abs(df))w=w2;df=w-z}if(Math.abs(df)>28){const z2=w-Math.sign(df)*12;caz.push(fin?[off[i]+500,off[i+1]-500,z2]:[off[i]+80,off[i]+900,z2]);z=z2}})}
