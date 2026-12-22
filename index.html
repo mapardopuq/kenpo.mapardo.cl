@@ -285,7 +285,7 @@ function alGirar(m,e){const alto=e>10;$('gv').hidden=!alto&&Math.abs(((m%360)+54
 {let id=0;const gira=s=>{cancelAnimationFrame(id);let falta=30,ant=performance.now();const f=n=>{const d=Math.min((n-ant)*.13,40);ant=n;const x=pulsa===s?d:Math.min(d,falta);falta-=x;if(x>0)Anim.gira(x*s);if(falta>0||pulsa===s)id=requestAnimationFrame(f)};id=requestAnimationFrame(f)};let pulsa=0,porDedo=false;
 for(const[b,s]of[['gi',1],['gd',-1]]){const e=$(b);e.addEventListener('pointerdown',()=>{porDedo=true;pulsa=s;gira(s)});for(const n of['pointerup','pointercancel','pointerleave'])e.addEventListener(n,()=>pulsa=0);e.addEventListener('contextmenu',x=>x.preventDefault());e.onclick=()=>{if(!porDedo)gira(s);porDedo=false}}
 $('ga').onclick=()=>Anim.alto($('ga').getAttribute('aria-pressed')==='true'?9:48);$('gv').onclick=()=>{cancelAnimationFrame(id);Anim.frente()}}
-const Anim=(()=>{
+const AnimF=trab=>{
 // ---------- cuerpos en 3D: x hacia las 3, y hacia las 6, z hacia arriba ----------
 const V3={a:(p,q,k=1)=>[p[0]+q[0]*k,p[1]+q[1]*k,p[2]+q[2]*k],s:(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],l:p=>Math.hypot(p[0],p[1],p[2]),m:(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,p[2]+(q[2]-p[2])*k],d:(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2]};
 V3.u=p=>{const l=V3.l(p)||1;return[p[0]/l,p[1]/l,p[2]/l]};
@@ -302,7 +302,9 @@ function punto3(o,n){const l=/[DI]$/.test(n)?n.slice(-1):'',b=l?n.slice(0,-1):n,
  if(B){if(b==='brazo')return V3.m(H,B[0],.65);if(b==='codo')return B[0];if(b==='antebrazo')return V3.m(B[0],B[1],.55);if(b==='muneca')return V3.m(B[0],B[1],.86);if(b==='mano')return B[1]}
  if(G){const c=o['c'+q],a=o.pel.F;if(b==='muslo')return V3.a(V3.m(c,G[0],.6),a,8);if(b==='rodilla')return V3.a(G[0],a,8);if(b==='corva')return V3.a(G[0],a,-8);if(b==='pierna')return V3.a(V3.m(G[0],G[1],.5),a,5);if(b==='tobillo')return V3.m(G[0],G[1],.92);if(b==='pie')return V3.a(G[1],[0,0,1],-3)}
  return en(o.P,o.t,[11,0,30])}
-const lee=(tr,t)=>{let r=null;for(const[a,b,x]of tr){if(t<a)break;const k=b<=a?1:suave((t-a)/(b-a));r=r===null||k>=1?x:Array.isArray(x)?[r[0]+(x[0]-r[0])*k,r[1]+(x[1]-r[1])*k]:r+(x-r)*k}return r};
+// último movimiento ya terminado en t: lo anterior a él no cambia el resultado
+const desde=(tr,t)=>{let s=0;for(let i=0;i<tr.length;i++){const e=tr[i];if(t<e[0])break;if(e[1]<=t||e[1]<=e[0])s=i}return s};
+const lee=(tr,t)=>{let r=null;for(let i=desde(tr,t);i<tr.length;i++){const[a,b,x]=tr[i];if(t<a)break;const k=b<=a?1:suave((t-a)/(b-a));r=r===null||k>=1?x:Array.isArray(x)?[r[0]+(x[0]-r[0])*k,r[1]+(x[1]-r[1])*k]:r+(x-r)*k}return r};
 const CAMPOS=['pos','h','yaw','lean','lad','tw','cp','cy','cl','sue','sa'];
 const valores=(p,t)=>{const v={};for(const c of CAMPOS)v[c]=lee(p[c],t);return v};
 // extremidades: cada objetivo da [articulación media, punta]
@@ -322,7 +324,7 @@ function pierna3(o,l,e,otro){const H=o['c'+l],F=o.pel.F,s=l==='D'?1:-1;
  if(e.k==='rodilla'){const k=V3.a(H,V3.u(V3.s(q,H)),PRN[0]),d=V3.u([q[0]-H[0],q[1]-H[1],0]),z=Math.max(0,Math.min(43,k[2]-7)),x=Math.sqrt(PRN[1]**2-z*z);return[k,[k[0]-d[0]*x,k[1]-d[1]*x,k[2]-z]]}
  const d=V3.s(q,H);return hueso2(H,V3.a(q,V3.u(d),-(e.f||5)),PRN,e.lat?V3.a(o.pel.R.map(x=>x*s),[0,0,.4]):V3.a([0,0,1],V3.u(d),.2))}
 const fija=(a,m,b,L)=>{const x=V3.a(a,V3.u(V3.s(m,a)),L[0]);return[x,V3.a(x,V3.u(V3.s(b,x)),L[1])]};
-function miembro(p,k,t,f,o,L,ori){let r=null;for(const[a,b,e]of p[k]){if(t<a)break;const q=f(e),c=b<=a?1:suave((t-a)/(b-a));if(!r||c>=1)r=q;else{const z=e.p&&e.sube?Math.sin(Math.PI*c)*e.sube:0;r=fija(ori,V3.m(r[0],q[0],c),V3.a(V3.m(r[1],q[1],c),[0,0,z]),L);if(e.p){const m=hueso2(ori,r[1],L,V3.s(r[0],ori));r=m}}}return r}
+function miembro(p,k,t,f,o,L,ori){let r=null;const tr=p[k];for(let i=desde(tr,t);i<tr.length;i++){const[a,b,e]=tr[i];if(t<a)break;const q=f(e),c=b<=a?1:suave((t-a)/(b-a));if(!r||c>=1)r=q;else{const z=e.p&&e.sube?Math.sin(Math.PI*c)*e.sube:0;r=fija(ori,V3.m(r[0],q[0],c),V3.a(V3.m(r[1],q[1],c),[0,0,z]),L);if(e.p){const m=hueso2(ori,r[1],L,V3.s(r[0],ori));r=m}}}return r}
 // pose de todos en el instante t: G=[tú, rival, rival 2]
 function pose3(G,t,sin){const C=G.map(p=>tronco3(valores(p,t)));const ot=i=>i?[C[0]]:C.slice(1);
  [1,2,0].forEach(i=>{const o=C[i];if(o)for(const l of'DI')o['p'+l]=miembro(G[i],'p'+l,t,e=>e.a||e.w?pierna3(o,l,e,ot(i)):pierna3(o,l,e),o,PRN,o['c'+l])});
@@ -406,6 +408,8 @@ posa=function(g,t){const C=cruda(g,t);if(g.PO)C.forEach((o,i)=>cuello(o,i?C[0]:n
  const x=Math.max(0,Math.min(g.SO.length-1,t/PS)),n=Math.floor(x),A=g.SO[n],B=g.SO[Math.min(n+1,g.SO.length-1)],f=x-n;
  C.forEach((o,i)=>{const d=j=>V3.m(A[i][j],B[i][j],f),q=d(0),ex={};if(!i)for(const h of g.AF)if(h){const w=suave(1-Math.abs(t-h.t)/300);if(w>0){q[0]+=h.v[0]*.45*w;q[1]+=h.v[1]*.45*w;if(h.k)ex[h.k]=V3.a(ex[h.k]||[0,0,0],h.v,w)}}for(const k of['P','bas','cab','hD','hI','cD','cI'])o[k]=V3.a(o[k],q);
   [['b','D'],['b','I'],['p','D'],['p','I']].forEach(([k,l],j)=>{const a=o[(k==='b'?'h':'c')+l],x=ex[k+l]||[0,0,0],e=V3.a(V3.a(o[k+l][1],d(2+j*2)),x);o[k+l]=acomoda(a,V3.a(d(1+j*2),x),e,k==='b'?BRZ:PRN);for(const p of o[k+l])if(p[2]<5)p[2]=5})});return C};
+
+if(trab)return g=>{posa(g,0);return g};
 const PEGADAS=new Set(["Mace of Aggression","Triggered Salute","Gift of Destruction","Glancing Salute","Crossing Talon","Obscure Wing","Twirling Wings","Raking Mace","Crossed Twigs","Gripping Talon","Circling the Horizon","Menacing Twirl","Circles of Protection","Circle of Doom","Capturing the Storm","Glancing Spear","Desperate Falcons","Thrusting Lance","Falling Falcon","Fatal Cross","Escape from the Storm","Bowing to Buddha","Unwinding Pendulum","Piercing Lance"]);
 // ---------- convierte los movimientos escritos en una animación ----------
 const VN=142;const AJUSTE={'Scraping Hoof':{suj:9,voltea:VN},'Twirling Sacrifice':{suj:2,voltea:VN},
@@ -768,7 +772,12 @@ function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0
  const paso=()=>{const x=(performance.now()-ini)/vel;dibuja(Math.min(g.off[de]+x,g.off[de+1]-1));cq=x<g.off[de+1]-g.off[de]?requestAnimationFrame(paso):0};
  let xi=null;cv.addEventListener('pointerdown',e=>{if(g){xi=[e.clientX,man];cv.setPointerCapture(e.pointerId)}});cv.addEventListener('pointermove',e=>{if(xi){man=xi[1]-(e.clientX-xi[0])*.6;if(!cq)dibuja(t);avisa()}});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>xi=null);
  return{carga(d){cancelAnimationFrame(cq);cq=0;g=guion(d);if(!g)return false;man=0;el=9*RD;avisa();arma=d.arma;mide();g.cl='';dibuja(0);return true},mide(){mide();if(g){g.cl='';dibuja(t)}},en(x){cancelAnimationFrame(cq);cq=0;dibuja(x)},gira(x){man+=x;if(!cq)dibuja(t);avisa()},alto(x){el=x*RD;mide();if(!cq&&g)dibuja(t);avisa()},get fe(){return g.fe},get alt(){return el/RD},frente(){man=0;el=9*RD;mide();if(!cq)dibuja(t);avisa()},get g(){return g},get t(){return t},get activo(){return !!cq},ir(i,v,x=0){if(!g)return;cancelAnimationFrame(cq);de=i;vel=v;ini=performance.now()-x*v;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return dibuja(g.off[i+1]-1);paso()}}}
-return lienzo3($('dos'))})();$('dos').addEventListener('dblclick',()=>Anim.frente());addEventListener('resize',()=>Anim.mide());
+
+{const pz=posa,gu=guion;let W,n=0;const pend=new Map,suelta=()=>{W=null;for(const g of pend.values()){g.espera=0;delete g.pts}pend.clear();if(L.g)L.mide()};
+ posa=(g,t)=>g.espera?pose3(g.G,t):pz(g,t);
+ guion=d=>{const g=gu(d);if(!g||W===null)return g;try{if(!W){W=new Worker(URL.createObjectURL(new Blob(['const f=('+AnimF+')(1);onmessage=e=>postMessage([e.data[0],f(e.data[1])])'],{type:'text/javascript'})));W.onerror=suelta;W.onmessage=e=>{const[k,x]=e.data,g=pend.get(k);pend.delete(k);if(!g)return;Object.assign(g,x,{espera:0});delete g.pts;if(L.g===g)L.mide()}}
+  W.postMessage([++n,g]);pend.set(n,g);g.espera=1}catch(e){W=null}return g}}
+const L=lienzo3($('dos'));return L};const Anim=AnimF();$('dos').addEventListener('dblclick',()=>Anim.frente());addEventListener('resize',()=>Anim.mide());
 const ruta=p=>p.split('/').map(encodeURIComponent).join('/');
 async function fuente(){v.hidden=true;$('falta').hidden=true}
 function botones(){const hay=false;$('stage').classList.toggle('sinv',!hay);const tr=T.S.some((_,i)=>propios[T.n]?.[i]||T.tt?.[i]);v.controls=libre||ext||!tr;$('son').hidden=!hay;$('libre').hidden=!hay||!T.v||!tr;$('ext').hidden=!hay||!T.x;$('aj').hidden=!hay||!T.v||!T.S.length;}
