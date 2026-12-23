@@ -1483,34 +1483,35 @@ const palmaGolpe=(w,q,dir,l)=>{ q=q.toLowerCase(); const s=l==='D'?1:-1, x=[0,(/
  return {}; };
 
 // ---------- dibujo con profundidad real (WebGL): cada punto sabe qué tan cerca está, así nada se pone encima si va detrás ----------
-function volumen(){const cv=document.createElement('canvas');let gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true})}catch{}if(!gl)return null;
+function volumen(){const cv=document.createElement('canvas');let gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true})}catch{}if(!gl||!gl.getExtension('OES_element_index_uint'))return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 k;uniform vec2 t;varying vec3 v;void main(){v=k;gl_Position=vec4(p.x/t.x*2.-1.,1.-p.y/t.y*2.,-p.z/900.,1.);}'));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return null;gl.useProgram(pg);
- const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);const ap=gl.getAttribLocation(pg,'p'),ak=gl.getAttribLocation(pg,'k'),ut=gl.getUniformLocation(pg,'t');gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(ak);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(ak,3,gl.FLOAT,false,24,12);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- // F = relleno, O = contorno; memoria fija que crece sola
- const nb=()=>({a:new Float32Array(6*60000),n:0}),F=nb(),O=nb(),cabe=(B,k)=>{if(B.n+k>B.a.length){const x=new Float32Array(B.a.length*2);x.set(B.a);B.a=x}};let L,vivo=true,m=new Float64Array(12);cv.addEventListener('webglcontextlost',()=>vivo=false);
+ const ap=gl.getAttribLocation(pg,'p'),ak=gl.getAttribLocation(pg,'k'),ut=gl.getUniformLocation(pg,'t');gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(ak);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ // F = relleno, O = contorno; a = puntos sin repetir, e = triángulos que los unen; memoria que crece sola
+ const nb=()=>({a:new Float32Array(6*16000),n:0,e:new Uint32Array(72000),k:0,v:gl.createBuffer(),i:gl.createBuffer()}),F=nb(),O=nb(),cabe=(B,n,k)=>{if(B.n+n>B.a.length){const x=new Float32Array(B.a.length*2);x.set(B.a);B.a=x}if(B.k+k>B.e.length){const x=new Uint32Array(B.e.length*2);x.set(B.e);B.e=x}},
+  usa=(B,nuevo)=>{gl.bindBuffer(gl.ARRAY_BUFFER,B.v);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,B.i);if(nuevo){gl.bufferData(gl.ARRAY_BUFFER,B.a.subarray(0,B.n),gl.DYNAMIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,B.e.subarray(0,B.k),gl.DYNAMIC_DRAW)}gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(ak,3,gl.FLOAT,false,24,12)};let L,vivo=true,m=new Float64Array(12);cv.addEventListener('webglcontextlost',()=>vivo=false);
  const CC={},col=c=>CC[c]??=(c[0]==='#'?[1,3,5].map(i=>parseInt(c.substr(i,2),16)):c.match(/\d+/g).map(Number)).map(x=>x/255);
  const CIR={},cir=n=>CIR[n]??=[...Array(n+1)].map((_,i)=>[Math.cos(i*2*Math.PI/n),Math.sin(i*2*Math.PI/n)]);
  // puntos de trabajo: anillos ya proyectados y con luz suave según la normal
  let W1=new Float32Array(6*40*20),w=0;
  const ver=(x,y,z,n0,n1,n2,luz,c,des)=>{let l=1;if(luz){l=.9+.13*(n0*L[0]+n1*L[1]+n2*L[2]);if(l>1)l=1}W1[w++]=m[0]+m[3]*x+m[6]*y+m[9]*z;W1[w++]=m[1]+m[4]*x+m[7]*y+m[10]*z;W1[w++]=m[2]+m[5]*x+m[8]*y+m[11]*z+des;W1[w++]=c[0]*l;W1[w++]=c[1]*l;W1[w++]=c[2]*l};
- const cose=(B,ns)=>{const f=(ns+1)*6,nr=w/f;cabe(B,(nr-1)*ns*36);const A=B.a;let n=B.n;const cp=q=>{for(let k=0;k<6;k++)A[n++]=W1[q+k]};for(let i=1;i<nr;i++)for(let j=0;j<ns;j++){const a=(i-1)*f+j*6,d=i*f+j*6;cp(a);cp(a+6);cp(d+6);cp(a);cp(d+6);cp(d)}B.n=n;w=0};
+ const cose=(B,ns)=>{const f=ns+1,nr=w/6/f;cabe(B,w,(nr-1)*ns*6);const E=B.e,o=B.n/6;let k=B.k;for(let i=1;i<nr;i++)for(let j=0;j<ns;j++){const a=o+(i-1)*f+j,d=a+f;E[k++]=a;E[k++]=a+1;E[k++]=d+1;E[k++]=a;E[k++]=d+1;E[k++]=d}B.k=k;B.a.set(W1.subarray(0,w),B.n);B.n+=w;w=0};
  const TAPA=[[-1,0],[-.86,.51],[-.45,.893]],TAPC=[[-1,0],[-.6,.8]];
  function tubo(a,b,r,q,c,B,des,plano){const u=V3.u(V3.s(b,a)),v=V3.u(cruz(u,Math.abs(u[2])<.8?[0,0,1]:[1,0,0])),t=cruz(v,u),g=Math.max(r,q),ns=g<2?6:g<4.5?8:12,CS=cir(ns),luz=B===F,T=g<4.5?TAPC:TAPA;w=0;
   const an=(o,h,k,rr)=>{for(let i=0;i<=ns;i++){const x=CS[i][0]*k,y=CS[i][1]*k,n0=v[0]*x+t[0]*y+u[0]*h,n1=v[1]*x+t[1]*y+u[1]*h,n2=v[2]*x+t[2]*y+u[2]*h;ver(o[0]+n0*rr,o[1]+n1*rr,o[2]+n2*rr,n0,n1,n2,luz,c,des)}};
   if(!plano)for(const[h,k]of T)an(a,h,k,r);an(a,0,1,r);an(b,0,1,q);if(plano!==1)for(let i=T.length;i--;)an(b,-T[i][0],T[i][1],q);cose(B,ns)}
- let G0=[],H0=[],ab=null;const sube=(B,q)=>{gl.bufferData(gl.ARRAY_BUFFER,B.a.subarray(0,B.n),gl.DYNAMIC_DRAW);for(const[a,b]of q)gl.drawArrays(gl.TRIANGLES,a/6,(b-a)/6)};
- return{get vivo(){return vivo},cabeza(x){if(x)ab=[F.n];else H0.push([ab[0],F.n])},brazo(x){if(x)ab=[F.n,O.n];else{G0.push([ab[0],F.n,ab[1],O.n])}},
+ let G0=[],H0=[],ab=null;const sube=(B,q)=>{usa(B);for(const[a,b]of q)gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_INT,a*4)};
+ return{get vivo(){return vivo},cabeza(x){if(x)ab=[F.k];else H0.push([ab[0],F.k])},brazo(x){if(x)ab=[F.k,O.k];else{G0.push([ab[0],F.k,ab[1],O.k])}},
   // solo los brazos, para mostrarlos tenues a través de lo que los tapa
   brazos(){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);sube(F,G0.map(q=>[q[0],q[1]]));gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);sube(O,G0.map(q=>[q[2],q[3]]));
    gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(false,false,false,false);sube(F,H0);gl.colorMask(true,true,true,true);gl.depthFunc(gl.EQUAL);gl.enable(gl.BLEND);gl.blendColor(0,0,0,.35);gl.blendFunc(gl.ZERO,gl.CONSTANT_ALPHA);sube(F,H0);gl.disable(gl.BLEND);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);return cv},
-  empieza(p,luz){const o=p([0,0,0]);for(let k=0;k<3;k++){m[k]=o[k];const e=[0,0,0];e[k]=1;const q=p(e);for(let s=0;s<3;s++)m[3+k*3+s]=q[s]-o[s]}L=luz;F.n=O.n=0;G0=[];H0=[]},
+  empieza(p,luz){const o=p([0,0,0]);for(let k=0;k<3;k++){m[k]=o[k];const e=[0,0,0];e[k]=1;const q=p(e);for(let s=0;s<3;s++)m[3+k*3+s]=q[s]-o[s]}L=luz;F.n=O.n=F.k=O.k=0;G0=[];H0=[]},
   cono(a,b,r,q,c,bor,g=1.2,plano,z){tubo(a,b,r,q,col(c),F,0,plano);if(bor){const m=Math.min(r,q);tubo(z?V3.m(a,b,z):a,b,(z?r+(q-r)*z:r)+g,q+g,col(bor),O,Math.min(3.5,.7*Math.sqrt(2*m*g+g*g)),z?2:plano)}},
   // anillos: lista de [centro, eje f, eje r, medio f, medio r]
   anillos(R,c,bor,g=1.4,tapa=1){const ns=16,CS=cir(ns),hz=(e,B,k,des)=>{w=0;const luz=B===F,q=o=>{for(let i=0;i<=ns;i++)ver(o[0],o[1],o[2],0,0,0,false,k,des)};if(tapa)q(R[0][0]);for(const[o,f,r,x,y]of R)for(let i=0;i<=ns;i++){const s=CS[i][0],z=CS[i][1],a=s/x,b=z/y,l=1/Math.hypot(a,b),X=s*(x+e),Y=z*(y+e);ver(o[0]+f[0]*X+r[0]*Y,o[1]+f[1]*X+r[1]*Y,o[2]+f[2]*X+r[2]*Y,(f[0]*a+r[0]*b)*l,(f[1]*a+r[1]*b)*l,(f[2]*a+r[2]*b)*l,luz,k,des)}if(tapa)q(R[R.length-1][0]);cose(B,ns)};hz(0,F,col(c),0);if(bor)hz(g,O,col(bor),3)},
-  cuadro(q,c){c=col(c);cabe(F,36);w=0;for(const p of q)ver(p[0],p[1],p[2],0,0,0,false,c,0);for(const i of[0,1,2,0,2,3])for(let k=0;k<6;k++)F.a[F.n++]=W1[i*6+k];w=0},
+  cuadro(q,c){c=col(c);cabe(F,24,6);w=0;for(const p of q)ver(p[0],p[1],p[2],0,0,0,false,c,0);const o=F.n/6;for(const i of[0,1,2,0,2,3])F.e[F.k++]=o+i;F.a.set(W1.subarray(0,w),F.n);F.n+=w;w=0},
   fin(W,H){if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(ut,W,H);
-   gl.bufferData(gl.ARRAY_BUFFER,F.a.subarray(0,F.n),gl.DYNAMIC_DRAW);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,F.n/6);
-   gl.bufferData(gl.ARRAY_BUFFER,O.a.subarray(0,O.n),gl.DYNAMIC_DRAW);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawArrays(gl.TRIANGLES,0,O.n/6);return cv}}}
+   usa(F,1);gl.disable(gl.CULL_FACE);gl.drawElements(gl.TRIANGLES,F.k,gl.UNSIGNED_INT,0);
+   usa(O,1);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawElements(gl.TRIANGLES,O.k,gl.UNSIGNED_INT,0);return cv}}}
 // mano con palma, dedos y pulgar: d = hacia los dedos, n = hacia donde mira la palma, x = lado del pulgar
 const PAL3='#fbdcc4';
 function manos3(V,N,{d,n,x,h:H},q){if(q!=='p'&&N[2]<9){const z=[d[0],d[1],0];d=V3.l(z)>.2?V3.u(z):V3.u([n[0]||.1,n[1],0]);x=cruz([0,0,-1],d);n=[0,0,-1]}const e=1.18,p=(a,b,c)=>V3.a(V3.a(V3.a(N,d,a*e),x,b*e),n,c*e),h=(a,b,r,s,c=PIEL3)=>V.cono(a,b,r*e,s*e,c,PB3,.6);
@@ -1554,6 +1555,8 @@ const ROPA=[{a:'#f4eee4',b:'#cfc4b4',r:'#83776a',pelo:'#5a3a22'},{a:'#4d5cc4',b:
 const mezcla=(a,b,q)=>{const n=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),A=n(a),B=n(b);return'rgb('+A.map((x,i)=>Math.round(x+(B[i]-x)*q)).join()+')'},cerca=x=>suave(.5+x/12);
 // pelo: casquete en 3D pegado a la cabeza; borde según el ángulo (0 = frente, 180 = nuca)
 const BORDE=[[0,.56],[35,.55],[58,.36],[74,.02],[84,-.06],[98,.16],[122,-.3],[150,-.55],[180,-.62]],PELO=(()=>{const q=[],lim=a=>{a=Math.abs(a);for(let i=1;i<BORDE.length;i++)if(a<=BORDE[i][0]){const[x,y]=BORDE[i-1],[z,w]=BORDE[i];return y+(w-y)*suave((a-x)/(z-x))}return-.62},p=(a,k)=>{const f=Math.PI/2-(Math.PI/2-Math.asin(lim(a)))*k,w=a*RD,c=Math.cos(f);return[Math.cos(w)*c*14.6-.8,Math.sin(w)*c*14.2,Math.sin(f)*14.6+.6]};for(let i=0;i<30;i++)for(let j=0;j<4;j++){const a=-180+i*12,b=a+12;q.push([p(a,j/4),p(b,j/4),p(b,(j+1)/4),p(a,(j+1)/4)])}return q})();
+// nitidez: baja sola si el equipo no alcanza a dibujar fluido
+let NIT=1;
 const relCen=(g,T)=>{const q=lee(g.cen3,T);return[-q[0],-q[1],0]};
 // reloj en el piso: gira con la cámara; la hora del paso va en dorado
 function reloj(c,pr,g,T,S){ const O=relCen(g,T), R=g.rel, pt=(h,q)=>pr([O[0]+Math.sin(h*30*RD)*R*q,O[1]-Math.cos(h*30*RD)*R*q,0]), aro=q=>{ c.beginPath(); for(let i=0;i<=48;i++){ const p=pt(i/4,q); i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]); } c.closePath(); };
@@ -1566,7 +1569,7 @@ function reloj(c,pr,g,T,S){ const O=relCen(g,T), R=g.rel, pt=(h,q)=>pr([O[0]+Mat
  L.forEach(q=>pinta(q,1)); c.restore();
  // las horas de adelante tapan los pies del personaje; las de atrás se adivinan a través de él
  return ()=>{ c.save(); L.forEach(q=>{ const at=pt(q[0],1)[1]<o0[1]-1; pinta(q,at?.4:1); }); c.restore(); }; }
-function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0,man=0,el=9*RD,arma='',W=0,H=0,esc=1,cx=0,cy=0,cq=0,ini=0,vel=1,de=0,t=0;
+function lienzo3(cv){const c=cv.getContext('2d');let V,ult=0,med=0,cua=0;let g=null,az=0,man=0,el=9*RD,arma='',W=0,H=0,esc=1,cx=0,cy=0,cq=0,ini=0,vel=1,de=0,t=0;
  const cam=()=>{const s=Math.sin(az*RD),k=Math.cos(az*RD);return p=>{const x=-(p[0]*k+p[1]*s),f=p[0]*s-p[1]*k-g.mf;return[cx+(x-g.mx)*esc,cy-(p[2]*Math.cos(el)-f*Math.sin(el)*1)*esc,f*Math.cos(el)+p[2]*Math.sin(el)]}};// f: hacia la cámara
  const hull=q=>{q=[...q].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const f=z=>{const r=[];for(const p of z){while(r.length>1&&(r[r.length-1][0]-r[r.length-2][0])*(p[1]-r[r.length-2][1])-(r[r.length-1][1]-r[r.length-2][1])*(p[0]-r[r.length-2][0])<=0)r.pop();r.push(p)}r.pop();return r};return[...f(q),...f(q.reverse())]};
  const cap=(a,b,r,q,col)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),A=Math.atan2(b[1]-a[1],b[0]-a[0]);c.fillStyle=col;c.beginPath();if(d<=Math.abs(r-q)+.1){c.arc(...(r>q?a:b).slice(0,2),Math.max(r,q),0,7);c.fill();return}const o=Math.acos((r-q)/d);c.arc(a[0],a[1],r,A+o,A-o+Math.PI*2);c.arc(b[0],b[1],q,A-o,A+o);c.fill()};
@@ -1579,7 +1582,8 @@ function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0
  const cen4=(T,a)=>{const c=centro(T,a),w=g.gw||0;if(!w)return c;const x=Math.max(0,Math.min(36,T/(g.off[g.off.length-1]-1)*36)),n=Math.floor(x),p=g.mxs[n],q=g.mxs[Math.min(36,n+1)];return[c[0]+(p+(q-p)*(x-n)-c[0])*w,c[1]]};
  function encuadra(){mide();g.pts??=puntos();g.gw=suave(Math.abs(((man%360)+540)%360-180)/40);{const A=Array(37).fill(1e9),B=Array(37).fill(-1e9),fin=g.off[g.off.length-1]-1;for(const[t,p]of g.pts){const n=Math.round(t/fin*36),z=(lee(g.caz,t)+man)*RD,x=-(p[0]*Math.cos(z)+p[1]*Math.sin(z));if(x<A[n])A[n]=x;if(x>B[n])B[n]=x}g.mxs=A.map((_,n)=>{let s=0,w=0;for(let h=Math.max(0,n-2);h<=Math.min(36,n+2);h++){const k=[1,.6,.2][Math.abs(h-n)];s+=(A[h]+B[h])/2*k;w+=k}return s/w})}const se=Math.sin(el),ce=Math.cos(el);let a=1e9,b=-1e9,x=0;for(const[t,p,m]of g.pts){const z=lee(g.caz,t)+man,s=Math.sin(z*RD),k=Math.cos(z*RD),c=cen4(t,z),v=p[2]*ce-(p[0]*s-p[1]*k-c[1])*se;a=Math.min(a,v-m-3);b=Math.max(b,v+m+3);x=Math.max(x,Math.abs(-(p[0]*k+p[1]*s)-c[0])+m)}
   const e0=esc;esc=Math.min(esc,H/(b-a),W/2/x);g.fe=esc/e0;cy=H-(H-cy)*esc/e0;cy=Math.min(H+a*esc,Math.max(b*esc,cy))}
- function dibuja(T){t=T=Math.max(0,Math.min(T,g.off[g.off.length-1]-1));alDibujar(T);az=lee(g.caz,T)+man;const cl=man+'|'+el+'|'+W+'|'+H;if(g.cl!==cl){encuadra();g.cl=cl}[g.mx,g.mf]=cen4(T,az);const ar=g.arm.reduce((r,q)=>T>=q[0]?q:r,0);const pr=cam(),C=posa(g,T),Z=[],S=esc;c.clearRect(0,0,W,H);c.fillStyle='#2b181c';c.fillRect(0,0,W,H);
+ function dibuja(T){t=T=Math.max(0,Math.min(T,g.off[g.off.length-1]-1));alDibujar(T);if(!cv.clientWidth)return;/* tapado: no gasta */if(V===undefined)V=volumen();
+  {const a=performance.now(),d=a-ult;ult=a;if(d>250)cua=med=0;else{med+=d;if(++cua===16){if(med>16*40&&NIT>.7){NIT=Math.max(.7,NIT*.84);mide()}cua=med=0}}}az=lee(g.caz,T)+man;const cl=man+'|'+el+'|'+W+'|'+H;if(g.cl!==cl){encuadra();g.cl=cl}[g.mx,g.mf]=cen4(T,az);const ar=g.arm.reduce((r,q)=>T>=q[0]?q:r,0);const pr=cam(),C=posa(g,T),Z=[],S=esc;c.clearRect(0,0,W,H);c.fillStyle='#2b181c';c.fillRect(0,0,W,H);
   // piso
   const y0=cy-150*Math.sin(el)*S;c.fillStyle='#432a22';c.fillRect(0,y0,W,H);const pl=(a,b)=>{const p=pr([...a,0]),q=pr([...b,0]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()};c.save();c.beginPath();c.rect(0,y0,W,H);c.clip();c.strokeStyle='#6b473688';c.lineWidth=1;for(let i=-6;i<7;i++){pl([i*60,-420],[i*60,420]);pl([-420,i*60],[420,i*60])}c.restore();const RL=g.sinReloj?()=>{}:reloj(c,pr,g,T,S);
   if(arma&&ar&&ar[1]===null){const q=Math.min(1,(T-ar[0])/480),p=V3.m(ar[2],ar[3],q);p[2]=ar[2][2]+(4-ar[2][2])*q*q;const y=(ar[4]+90+q*200)*RD,L=arma==='garrote'?31:13,u=[Math.sin(y)*L,-Math.cos(y)*L,0];Z.push([q<1?0:-1e4,()=>{const A=pr(V3.a(p,u)),B=pr(V3.a(p,u,-1));lin([A,B],'#15100e',8);lin([A,B],arma==='garrote'?'#c08a4a':arma==='pistola'?'#aab4c4':'#dfe6ee',6)}])}
@@ -1620,7 +1624,7 @@ function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0
      if(f>-2)lin([L([12,-2.500,-8]),L([12.500,2.500,-8])],'#7a4632',1.200)}])});
   Z.sort((a,b)=>a[0]-b[0]).forEach(z=>z[1]())}
   for(const h of g.hitos){const q=(T-h.t)/520;if(q<0||q>=1)continue;const p=pr(h.p||(h.p=punto3(posa(g,h.t)[h.qi],h.n)));c.globalAlpha=1-q*q;c.strokeStyle=MAR[h.l];c.lineWidth=3*S;c.beginPath();c.arc(p[0],p[1],(6+q*18)*S,0,7);c.stroke();c.strokeStyle='#fff3d6';for(let j=0;j<6;j++){const w=j*1.047+.4,r=(11+q*14)*S;c.beginPath();c.moveTo(p[0]+r*Math.cos(w),p[1]+r*Math.sin(w));c.lineTo(p[0]+(r+8*S)*Math.cos(w),p[1]+(r+8*S)*Math.sin(w));c.stroke()}c.globalAlpha=1}}
- function mide(){const r=Math.min(2,devicePixelRatio||1);W=cv.width=Math.round((cv.clientWidth||cv.width)*r);H=cv.height=Math.round((cv.clientHeight||cv.height)*r);if(!g)return;g.cl='';esc=Math.min(W/(g.an+78),H/248);cx=W/2;cy=H-28*esc-(H>250*esc?(H-250*esc)*.35:0)-Math.max(0,Math.sin(el)-.17)*62*esc}
+ function mide(){const r=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(12e5/(cv.clientWidth*cv.clientHeight||1))))*NIT;W=cv.width=Math.round((cv.clientWidth||cv.width)*r);H=cv.height=Math.round((cv.clientHeight||cv.height)*r);if(!g)return;g.cl='';esc=Math.min(W/(g.an+78),H/248);cx=W/2;cy=H-28*esc-(H>250*esc?(H-250*esc)*.35:0)-Math.max(0,Math.sin(el)-.17)*62*esc}
  const avisa=()=>alGirar(man,el/RD);
  const paso=()=>{const x=(performance.now()-ini)/vel;dibuja(Math.min(g.off[de]+x,g.off[de+1]-1));cq=x<g.off[de+1]-g.off[de]?requestAnimationFrame(paso):0};
  let xi=null;cv.addEventListener('pointerdown',e=>{if(g){xi=[e.clientX,man];cv.setPointerCapture(e.pointerId)}});cv.addEventListener('pointermove',e=>{if(xi){man=xi[1]-(e.clientX-xi[0])*.6;if(!cq)dibuja(t);avisa()}});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>xi=null);
