@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<script>(()=>{let i='';try{i=new URLSearchParams(location.search).get('lang')||'';if(/^(en|es)$/.test(i))localStorage.setItem('kenpo-idioma',i);else i=localStorage.getItem('kenpo-idioma')||''}catch{}if(i==='en')document.write('<script src="en.js?v=d5de623b"><\/script>')})()</script><title>Examen de Kenpo · Atlas de Kenpo Karate</title>
-<meta name="description" content="Juego para recordar las técnicas de Kenpo por cinturón: mira el ataque y elige la técnica que lo responde. Complemento del entrenamiento formal.">
+<script>(()=>{let i='';try{i=new URLSearchParams(location.search).get('lang')||'';if(/^(en|es)$/.test(i))localStorage.setItem('kenpo-idioma',i);else i=localStorage.getItem('kenpo-idioma')||''}catch{}if(i==='en')document.write('<script src="en.js?v=3272035b"><\/script>')})()</script><title>Examen de Kenpo, el videojuego · Atlas de Kenpo Karate</title>
+<meta name="description" content="Videojuego para recordar las técnicas de Kenpo por cinturón: mira el ataque y elige la técnica que lo responde. Complemento del entrenamiento formal.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -69,7 +69,7 @@ h1{font-size:clamp(34px,10vw,52px)}
 @media(min-width:760px){.abajo{padding-inline:20px;min-height:236px}.ops{grid-template-columns:repeat(4,1fr)}.ops button{min-height:78px}}
 @media(prefers-reduced-motion:reduce){#esc.tiembla canvas,#conf i{animation:none}#conf{display:none}}
 html[lang=en] .esn{display:none}
-.lema{line-height:1.35}.grados{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.grados button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:var(--bl);border-radius:9px;padding:5px 2px;font-size:13.500px;font-weight:800;line-height:1.1;border:3px solid transparent}.grados i{width:34px;height:9px;border-radius:3px;border:2px solid var(--tin)}.grados button[aria-pressed=true]{border-color:var(--tin);background:#fff}
+.lema{line-height:1.35}#juego.pre{height:auto;min-height:100dvh;grid-template-rows:auto auto;align-content:start;max-width:760px}.pre #esc{display:none}.pre #panel{grid-row:2;min-height:0;gap:12px}.fotos{list-style:none;margin:0;width:min(100%,58vh);min-width:min(100%,330px);padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fotos img{display:block;width:100%;height:auto;border:3px solid var(--tin);border-radius:12px;background:var(--ver)}.fotos span{display:block;margin-top:6px;font-size:14px;line-height:1.3;font-weight:800}.avi{border:2px solid var(--tin);border-radius:10px;padding:8px 12px;font-weight:800;font-size:15px;line-height:1.35}.grados{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.grados button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:var(--bl);border-radius:9px;padding:5px 2px;font-size:13.500px;font-weight:800;line-height:1.1;border:3px solid transparent}.grados i{width:34px;height:9px;border-radius:3px;border:2px solid var(--tin)}.grados button[aria-pressed=true]{border-color:var(--tin);background:#fff}
 .rep{font-size:15px}.rep a{color:#8f1119;font-weight:800}
 @media(min-width:760px){.grados{grid-template-columns:repeat(7,1fr)}}
 </style></head><body>
@@ -1033,16 +1033,29 @@ $('sal').onclick=()=>{abre();S.toque();atras()};$('sal').setAttribute('aria-labe
 $('paut').textContent=I('Pausa','Paused');$('paup').textContent=I('Si sales, este combate empieza de nuevo. Los rivales que ya venciste quedan guardados.','If you leave, this match starts over. The rivals you already beat are saved.');
 $('pas').textContent=I('Seguir peleando','Keep fighting');$('pan').textContent=I('Elegir otro cinturón','Choose another belt');$('paa').textContent=I('Volver al Atlas','Back to the Atlas');$('paa').onclick=()=>location.replace($('atr').href);$('pas').onclick=()=>$('pau').close();$('pan').onclick=aCasa;
 
+// combates de fondo mientras no se juega
+async function muestra(){const yo=++demo,B=baraja(LISTA);for(let k=0;k<B.length;k++){if(yo!==demo||E)return;prep(B[k+1]);pon(B[k]);const r=await pasa(0,fin(),{ritmo:.9}).p;if(!r)return;await espera(500)}}
+
+// ---------- presentación: qué es, de qué se trata y para qué sirve, antes de entrar ----------
+function presenta(){E=null;verTu=false;modo('casa');$('aro').toggleAttribute('hidden',true);elige(Math.min(P.g||0,GR.length-1));ropa(0);cinto();$('juego').classList.add('pre');
+ const f=[[I('Mira el ataque y elige la técnica que lo responde.','Watch the attack and choose the technique that answers it.'),I('Pantallazo: el ataque y cuatro técnicas para elegir','Screenshot: the attack and four techniques to choose from')],[I('Toca ¡Kiai! justo cuando se cierre el círculo.','Tap Kiai! just as the circle closes.'),I('Pantallazo: el círculo cerrándose y el botón ¡Kiai!','Screenshot: the circle closing and the Kiai! button')],[I('Vence a tres rivales y llega a la ceremonia.','Beat three rivals and reach the ceremony.'),I('Pantallazo: la ceremonia de cinturón','Screenshot: the belt ceremony')]];
+ panel(`<h1>${I('Vas a entrar a un videojuego','You are about to enter a video game')}</h1><p class="lema">${I('Se llama Examen de Kenpo. Es una práctica gamificada de las técnicas: un combate por turnos para repasar las de tu cinturón.','It is called Kenpo Test. It is a gamified way to practice the techniques: a turn-based match to review the ones for your belt.')}</p>
+ <ol class="fotos">${f.map((x,k)=>`<li><img src="vj-${k+1}-${EN?'en':'es'}.webp" width="293" height="540" alt="${x[1]}"><span>${x[0]}</span></li>`).join('')}</ol>
+ <p><b>${I('Objetivo:','Goal:')}</b> ${I('que, al ver un ataque, recuerdes qué técnica lo responde.','that when you see an attack, you remember which technique answers it.')}</p>
+ <p class="avi">${I('No es un examen real ni da grado. Eso lo decide tu maestro, en el dojo.','This is not a real test and awards no rank. Your teacher decides that, in the dojo.')}</p>
+ <div class="fila"><button class="pri" id="en">${I('Entrar a jugar','Enter and play')}</button><button class="sec" id="no">${I('Volver al Atlas','Back to the Atlas')}</button></div>`);
+ toca('en',()=>{$('juego').classList.remove('pre');scrollTo(0,0);inicio()});toca('no',()=>{location.href=$('atr').href})}
+
 // ---------- inicio ----------
-async function inicio(){E=null;verTu=false;modo('casa');$('aro').hidden=true;elige(Math.min(P.g||0,GR.length-1));ropa(0);cinto();$('conf').replaceChildren();
+async function inicio(){E=null;verTu=false;modo('casa');$('aro').toggleAttribute('hidden',true);elige(Math.min(P.g||0,GR.length-1));ropa(0);cinto();$('conf').replaceChildren();
  const g=Gr(),rv=P.riv[g.id]||0,sig=rv>0&&rv<3;
- panel(`<h1>${I('Examen de Kenpo','Kenpo test')}</h1><p class="lema">${I('Mira el ataque, elige la técnica que lo responde y toca ¡Kiai! cuando se cierre el círculo.','Watch the attack, choose the technique that answers it and tap Kiai! when the circle closes.')}</p>
+ panel(`<h1>${I('Elige tu cinturón','Choose your belt')}</h1><p class="lema">${I('Mira el ataque, elige la técnica que lo responde y toca ¡Kiai! cuando se cierre el círculo.','Watch the attack, choose the technique that answers it and tap Kiai! when the circle closes.')}</p>
  <div class="grados" role="group" aria-label="${I('¿Para qué cinturón das examen?','Which belt are you testing for?')}">${GR.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===N}"><i style="background:${x.c}"></i>${x.n}${P.ok[x.id]?' ✓':''}</button>`).join('')}</div>
  <div class="fila"><button class="pri" id="em">${sig?I('Seguir con ','Continue with ')+RIV[rv].n:I('Dar el examen','Take the test')}</button>${rv?`<button class="sec" id="de">${I('Partir de nuevo','Start over')}</button>`:''}${P.ok[g.id]?`<button class="sec" id="ce">${I('Ver la ceremonia','Watch the ceremony')}</button>`:''}</div>
- <p class="nota">${I('Son '+g.l.length+' técnicas de este grado y tres rivales. Es un juego para recordar: no da grados. Eso lo decide tu maestro, en el dojo.',g.l.length+' techniques at this rank and three rivals. It is a memory game: it does not award rank. Your teacher decides that, in the dojo.')}</p>`);
+ <p class="nota">${I('Son '+g.l.length+' técnicas de este grado y tres rivales.',g.l.length+' techniques at this rank and three rivals.')}</p>`);
  for(const b of $('panel').querySelectorAll('.grados button'))b.onclick=()=>{abre();S.toque();elige(+b.dataset.i);vuelta++;inicio()};
  toca('em',()=>{if(!sig)fallos=new Set;pelea(sig?rv:0)});if($('de'))toca('de',()=>{P.riv[g.id]=0;guarda();fallos=new Set;pelea(0)});if($('ce'))toca('ce',ceremonia);
- const yo=++demo,B=baraja(LISTA);for(let k=0;k<B.length;k++){if(yo!==demo||E)return;prep(B[k+1]);pon(B[k]);const r=await pasa(0,fin(),{ritmo:.9}).p;if(!r)return;await espera(500)}
+ muestra()
 }
 
 // ---------- pelea ----------
@@ -1079,11 +1092,11 @@ async function responde(n,elige){verTu=false;marca();const e=E,ok=elige===n,medi
  let toque=null,resuelto=false,sum=0;const a=Math.min(L.t,L.g.pre||1500),r=pasa(a,Math.min(fin(),ult.t+900),{alt(h,q){if(E!==e)return;if(/bloqueo|desv/i.test(h.w)){S.bloqueo();return}
    let d=base;if(h===ult&&toque!==null){const m=Math.abs(toque-r.real(ult.t));if(m<150){d+=14;grita(I('¡KIAI!','KIAI!'));S.kiai()}else if(m<340){d+=6;grita(I('Buen kiai','Good kiai'));S.kiai()}resuelto=true}
    S.golpe();tiembla();d=Math.max(1,Math.round(d));sum+=d;e.el-=d;dano(d);barras()},
-  cada(x){const f=r&&r.real(ult.t)-x;if(f>0&&f<1100){$('aro').hidden=false;$('ar').setAttribute('r',20+36*f/1100)}else $('aro').hidden=true}});
+  cada(x){const f=r&&r.real(ult.t)-x;if(f>0&&f<1100){$('aro').toggleAttribute('hidden',false);$('ar').setAttribute('r',20+36*f/1100)}else $('aro').toggleAttribute('hidden',true)}});
  const t0=ahora();espacio=()=>{if(toque!==null)return;toque=ahora()-t0;const f=toque-r.real(ult.t);$('kiai').disabled=true;$('kiai').style.opacity=.6;
   if(f<-340)$('kiai').textContent=I('Muy pronto','Too soon');else if(f>0&&f<340&&!resuelto){resuelto=true;const d=f<150?14:6;e.el-=d;dano(d);grita(f<150?I('¡KIAI!','KIAI!'):I('Buen kiai','Good kiai'));S.kiai();barras()}};
  $('kiai').onpointerdown=()=>{abre();espacio&&espacio()};$('kiai').onclick=()=>espacio&&espacio();
- await r.p;$('aro').hidden=true;if(E!==e)return;await espera(500);if(E!==e)return;e.el<=0?gana():turno()}
+ await r.p;$('aro').toggleAttribute('hidden',true);if(E!==e)return;await espera(500);if(E!==e)return;e.el<=0?gana():turno()}
 addEventListener('keydown',ev=>{if(ev.code==='Space'&&espacio&&!ev.repeat&&!$('pau').open){ev.preventDefault();espacio()}});
 
 async function gana(){const e=E,i=e.i;P.riv[Gr().id]=Math.max(P.riv[Gr().id]||0,i+1);guarda();S.gana();grita(I('¡Bien!','Good!'));pon('Saludo');panel('');
@@ -1112,7 +1125,7 @@ const pinta=()=>{$('son').setAttribute('aria-pressed',P.son);$('ond').style.disp
 $('son').onclick=()=>{P.son=!P.son;guarda();pinta();abre()};pinta();
 const ro=new ResizeObserver(()=>{if(L.g){L.mide();marca()}});ro.observe($('esc'));$('idi').onclick=()=>{const u=new URL(location.href);try{localStorage.setItem('kenpo-idioma',EN?'es':'en')}catch{}u.searchParams.set('lang',EN?'es':'en');location.replace(u)};
 $('cv').setAttribute('aria-label',I('Dos personajes en una sala de entrenamiento','Two characters in a training hall'));$('son').setAttribute('aria-label',I('Sonido','Sound'));$('tuB').textContent=I('Tú','You');$('idi').textContent=EN?'Español':'English';
-inicio();
+presenta();
 window.juego={atras,L,pelea,ceremonia,GR,choca,opciones,elige,S,get E(){return E},RIV,T,M,P};
 }
 </script>
