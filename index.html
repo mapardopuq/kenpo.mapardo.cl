@@ -309,7 +309,7 @@ function punto3(o,n){const l=/[DI]$/.test(n)?n.slice(-1):'',b=l?n.slice(0,-1):n,
 const desde=(tr,t)=>{let s=0;for(let i=0;i<tr.length;i++){const e=tr[i];if(t<e[0])break;if(e[1]<=t||e[1]<=e[0])s=i}return s};
 const lee=(tr,t)=>{let r=null;for(let i=desde(tr,t);i<tr.length;i++){const[a,b,x]=tr[i];if(t<a)break;const k=b<=a?1:suave((t-a)/(b-a));r=r===null||k>=1?x:Array.isArray(x)?[r[0]+(x[0]-r[0])*k,r[1]+(x[1]-r[1])*k]:r+(x-r)*k}return r};
 const CAMPOS=['pos','h','yaw','lean','lad','tw','cp','cy','cl','sue','sa'];
-const valores=(p,t)=>{const v={};for(const c of CAMPOS)v[c]=lee(p[c],t);return v};
+const valores=(p,t)=>{const v={};for(const c of CAMPOS)v[c]=lee(p[c],t);if(p.sep){const e=lee(p.sep,t);if(e)v.pos=[v.pos[0]+e[0],v.pos[1]+e[1]]}if(p.sep2){const e=lee(p.sep2,t),f=lee(p.inc,t);if(e){v.pos=[v.pos[0]+e[0],v.pos[1]+e[1]];v.lean+=f[0];v.lad+=f[1]}}return v};
 // extremidades: cada objetivo da [articulación media, punta]
 function brazo3(o,l,e,otro){const s=l==='D'?1:-1,H=o['h'+l],polo=V3.a(V3.a([0,0,-1],o.t.R,.3*s),o.t.F,-.15),loc=q=>en(o.P,o.t,[q[0],q[1]*s,q[2]]);
  if(e.l)return hueso2(H,loc(e.l),BRZ,e.alto?V3.a(o.t.R.map(x=>x*s),[0,0,.5]):polo);
@@ -606,6 +606,81 @@ const TIPO=(w,t)=>{const q=w.toLowerCase();
  return{k:'mano',m,dos:/^ambas|^puños|^dedos hacia atr/.test(q),alto:/espada|martillo|arma|garrote/.test(q),rev:/rev[eé]s|invertida/.test(q),f:m==='e'||/dedos/.test(q)?13:/antebrazo/.test(q)?2:7}};
 // donde te sujeta o lo sujetas, el rival queda al alcance del brazo
 for(const[n,i,dist]of[['Circling Destruction',1,66],['Returning Storm',2,72],['Striking Serpent’s Head',2,66],['Five Swords',1,86]]){const p=(AJUSTE[n]??={}).p??={},q=p[i]??={};q.d=[...(q.d||[]),[1,'pie',{dist,man:'DI'}]]}
+const GH1={l:[14,14,18],m:'a'},GUI={l:[15,3,40],m:'a'},GUD={l:[21,7,45],m:'p'},CARG={l:[2,21,14],m:'p'};
+const LAZO={l:[27,1,45],alto:1,m:'p'},LAZI={l:[25,-1,41],m:'a'};
+const A_MANO={
+'Grip of Death':[
+[-9,-9,{yo:{pos:[0,0],h:100,yaw:0,lean:0,pD:[11,0,8],pI:[-11,0,-8],mD:{l:[6,20,2],m:'a'},mI:{l:[6,20,2],m:'a'}},el:{pos:[-78,-6],h:100,yaw:20,lean:4,pD:[-66,-14,20],pI:[-86,8,0],mD:{l:[24,20,46],m:'a'},mI:{l:[18,14,24],m:'a'}}}],
+[150,900,{el:{pos:[-39,-34],h:92,yaw:4,lean:10,lad:7,cy:14,pD:[-27,-42,10],pI:[-54,-28,-14],mD:LAZO,mI:LAZI}}],
+[350,1000,{yo:{pos:[10,2],h:92,lean:54,lad:-13,cp:20,yaw:-6,pD:[22,-2,6],pI:[0,12,-6]}}],
+[1300,1800,{yo:{mD:{a:'munecaD',m:'p',f:3},mI:{a:'lomoD',m:'a',f:8}}}],
+[2800,3380,{yo:{pos:[8,-7],h:87,yaw:-14,lean:56,pD:[16,-38,-14]},el:{h:90}}],
+[3080,3480,{yo:{pI:{a:'corvaD',k:'rodilla'}}}],
+[3480,3800,{el:{h:83,lean:6,lad:10,yaw:-6}}],
+[3800,4300,{yo:{pI:[0,18,-10]}}],
+[5250,5600,{yo:{mD:{l:[4,24,30],m:'p'}}}],
+[5600,5930,{yo:{mD:{a:'ingle',m:'p',f:7}}}],
+[5930,6200,{el:{lean:20,h:81,cp:4}}],
+[6100,6400,{yo:{mI:{l:[-4,30,30],m:'p'},mD:{l:[14,16,24],m:'p'}}}],
+[6400,6680,{yo:{mI:{a:'rinonI',m:'p',f:7}}}],
+[6680,6950,{el:{lean:4,cp:-8}}],
+[7300,7800,{yo:{mI:{l:[8,16,44],m:'a'}}}],
+[8150,8600,{el:{mD:{l:[34,20,40],m:'a'},mI:{l:[26,14,30],m:'a'}}}],
+[8250,8850,{yo:{pos:[14,-6],h:91,yaw:-82,lean:6,lad:0,cp:0,pD:[28,-22,-50],pI:[-6,14,-80],mD:CARG}}],
+[8450,8950,{yo:{mI:{a:'nariz',m:'a',f:9}},el:{lean:-24,h:84,cp:-26,lad:6,cy:0,yaw:8,pos:[-46,-32],mI:{l:[10,34,30],m:'a',herido:1}}}],
+[8950,9300,{el:{mD:{l:[20,30,20],m:'a',herido:1}}}],
+[10900,11080,{yo:{tw:18}}],
+[11000,11330,{yo:{pos:[8,-6],yaw:-90,tw:-14,h:89,lean:10,mD:{a:'menton',m:'a',f:8}}}],
+[11000,11300,{yo:{mI:{l:[16,10,38],m:'a'}}}],
+[11330,11650,{el:{lean:-36,cp:-36,h:80,pos:[-54,-36]}}],
+[11800,12200,{yo:{mD:{l:[20,8,40],m:'a'},tw:0,lean:5}}]],
+'The Grasp of Death':[
+[-9,-9,{yo:{pos:[0,0],h:100,yaw:0,lean:0,pD:[11,0,8],pI:[-11,0,-8],mD:{l:[6,20,2],m:'a'},mI:{l:[6,20,2],m:'a'}},el:{pos:[-78,-6],h:100,yaw:20,lean:4,pD:[-66,-14,20],pI:[-86,8,0],mD:{l:[24,20,46],m:'a'},mI:{l:[18,14,24],m:'a'}}}],
+[150,900,{el:{pos:[-39,-34],h:92,yaw:4,lean:10,lad:7,cy:14,pD:[-27,-42,10],pI:[-54,-28,-14],mD:LAZO,mI:LAZI}}],
+[350,1000,{yo:{pos:[10,2],h:92,lean:54,lad:-13,cp:20,yaw:-6,pD:[22,-2,6],pI:[0,12,-6]}}],
+[1300,1800,{yo:{mD:{a:'munecaD',m:'p',f:3},mI:{a:'lomoD',m:'a',f:8}}}],
+[2800,3380,{yo:{pos:[8,-7],h:87,yaw:-14,lean:56,pD:[16,-38,-14]},el:{h:90}}],
+[3080,3480,{yo:{pI:{a:'corvaD',k:'rodilla'}}}],
+[3480,3800,{el:{h:83,lean:6,lad:10,yaw:-6}}],
+[3800,4300,{yo:{pI:[0,18,-10]}}],
+[5350,5640,{yo:{mI:{l:[-6,20,6],m:'e'}}}],
+[5640,5930,{yo:{mI:{a:'ingle',m:'e',f:3}}}],
+[5930,6250,{el:{lean:22,h:81,cp:6,mD:{l:[36,12,46],alto:1,m:'a'},mI:{l:[24,8,10],m:'a',herido:1}}}],
+[7300,7800,{yo:{mI:{l:[16,12,30],m:'a'}}}],
+[8150,8800,{yo:{pos:[-12,-10],h:91,yaw:-8,lean:8,lad:0,cp:0,pI:[-26,-36,-14],pD:[6,16,14],mD:{a:'munecaD',m:'p',f:3}},el:{pos:[-112,-54],h:82,yaw:86,lean:70,lad:0,cp:20,cy:0,pD:[-104,-36,70],pI:[-120,-74,100],mD:{jt:[14,20,10],m:'a'},mI:{l:[26,16,34],m:'a',herido:1}}}],
+[8450,8880,{yo:{mI:{a:'codoD',k:'ante',baja:1,m:'p'}}}],
+[8880,9250,{el:{lean:90,h:80,cp:26},yo:{lean:14}}],
+[10700,11000,{yo:{mI:{a:'antebrazoD',m:'p',f:4},mD:{l:[4,24,44],m:'p'},tw:8}}],
+[11050,11330,{yo:{mD:{a:'mastoidesD',m:'p',f:7},tw:-8,lean:20,cp:14}}],
+[11330,11600,{el:{lean:94,cp:34,h:77}}],
+[11650,12100,{yo:{mD:{l:[18,14,30],m:'p'},tw:0,lean:12,cp:10}}]],
+'Attacking Mace':[
+[-9,-9,{yo:{pos:[0,0],h:100,yaw:0,lean:0,pD:[11,0,8],pI:[-11,0,-8],mD:{l:[6,20,2],m:'a'},mI:{l:[6,20,2],m:'a'}},el:{pos:[4,-124],h:98,yaw:180,lean:2,pD:[-8,-122,170],pI:[16,-128,190],mD:{l:[14,16,24],m:'p'},mI:GUI}}],
+[2800,3420,{yo:{pos:[-1,31],h:89,lean:2,pD:[12,60,45],pI:[-11,2,-6],mD:CARG},el:{pos:[8,-66],h:90,lean:9,tw:-26,pD:[-4,-40,178],pI:[24,-92,150]}}],
+[2800,3050,{el:{mD:{l:[2,20,26],m:'p'},mI:{l:[14,12,34],m:'p'}},yo:{mI:{l:[14,24,58],m:'p'}}}],
+[3080,3460,{el:{mD:{w:[-4,14,140],f:0,m:'p'}}}],
+[3130,3480,{yo:{mI:{a:'antebrazoD',k:'ante',m:'p'}}}],
+[3480,3720,{el:{mD:{w:[20,16,136],f:0,m:'p'}}}],
+[5480,5880,{yo:{pos:[-3,20],h:86,lean:12,tw:-26,yaw:0,pD:[12,60,20]}}],
+[5480,5800,{yo:{mI:{a:'brazoD',m:'a',f:5}}}],
+[5600,5930,{yo:{mD:{a:'costillasD',m:'p',f:6}}}],
+[5930,6250,{el:{lean:30,h:85,cp:-6,pos:[10,-74],yaw:176,tw:-14}}],
+[6500,7000,{yo:{tw:0,lean:6}}],
+[7000,7500,{yo:{mD:{a:'munecaD',m:'p',f:3}}}],
+[8150,8600,{el:{mD:{jt:[15,20,8],m:'a'},lean:38,h:84,pos:[8,-74]},yo:{pos:[-9,8],h:95,lean:-6,mI:CARG}}],
+[8150,8560,{yo:{pD:{cam:[0,-1]}}}],
+[8560,8830,{yo:{pD:{a:'ingle',f:7}}}],
+[8830,9150,{el:{lean:50,h:82,cp:-14,pos:[8,-84]}}],
+[9000,9400,{yo:{pD:[9,-6,4],pos:[-3,14],h:93,lean:4}}],
+[10900,11450,{yo:{pos:[-1,-22],h:83,yaw:8,lean:10,pD:[13,-54,14],pI:[-13,14,-10]},el:{pos:[30,-126],h:82,yaw:162,lean:44,lad:0,cp:-2,pD:[12,-110,162],pI:[46,-154,152]}}],
+[11250,11580,{yo:{mI:{a:'costillasD',m:'p',f:6,n:[0,0,1]},tw:24}}],
+[11580,11900,{el:{lean:50,h:80,cp:4,yaw:156}}],
+[12000,12400,{yo:{mI:{l:[16,8,36],m:'p'},tw:4}}]]};
+const SEPA={"Cross of Destruction":[null,[[0,0,0],[18,0,0],[20,-3,4],[22,-3,4],[25,0,0]]],"Defying the Storm":[null,[[0,0,0],[55,0,0],[57,5,4],[59,5,4],[62,0,0]]],"Crossed Twigs":[null,[[0,0,0],[54,0,0],[56,-11,20],[63,-11,20],[66,0,0]]],"Raining Lance":[null,[[0,0,0],[46,0,0],[48,-9,4],[57,-9,4],[59,-2,-5],[61,0,0]]],"Dominating Circles":[null,[[0,0,0],[66,0,0],[68,-7,0],[70,-7,0],[73,0,0]]],"Escape from the Storm":[null,[[0,0,0],[20,0,0],[22,-17,-8],[27,-17,-8],[30,0,0]]],"Unwinding Pendulum":[null,[[0,0,0],[22,0,0],[24,9,-25],[36,9,-25],[39,0,0]]],"Crashing Wings":[null,[[0,0,0],[55,0,0],[57,8,-6],[67,8,-6],[70,0,0]]],"Charging Ram":[null,[[0,0,0],[40,0,0],[42,-9,-3],[45,-9,-3],[48,0,0]]],"Menacing Twirl":[null,[[0,0,0],[34,0,0],[36,4,11],[39,4,11],[42,0,0]]],"Taming the Mace":[null,[[0,0,0],[60,0,0],[62,7,-3],[65,7,-3],[68,0,0]]],"Locked Wing":[null,[[0,0,0],[58,0,0],[60,-5,-4],[63,-5,-4],[66,0,0]]],"Snaking Talon":[null,[[0,0,0],[63,0,0],[65,1,-5],[68,1,-5],[71,0,0]]],"Unfurling Crane":[null,[[0,0,0],[50,0,0],[51,-1,-6],[52,-7,-17],[53,-12,-23],[54,-15,-22],[55,-18,-14],[56,-11,-3],[57,-3,1],[58,0,0],[59,0,0],[60,0,-1],[61,-1,-2],[62,-2,-3],[63,-2,-3],[64,-1,-2],[65,0,-1],[66,0,0],[97,0,0]]],"Fatal Cross":[null,[[0,0,0],[6,0,0],[8,4,-1],[9,4,-1],[12,0,0],[36,0,0],[38,9,-14],[42,9,-14],[45,0,0]]],"Destructive Kneel":[null,[[0,0,0],[50,0,0],[52,2,-6],[54,2,-6],[57,0,0]]],"Escape from Darkness":[null,[[0,0,0],[39,0,0],[41,-10,-7],[45,-10,-7],[48,0,0]]],"Triggered Salute":[null,[[0,0,0],[53,0,0],[55,2,-5],[59,2,-5],[62,0,0]]],"Bow of Compulsion":[null,[[0,0,0],[28,0,0],[30,3,-26],[57,3,-26],[60,0,0]]],"Circles of Protection":[null,[[0,0,0],[42,0,0],[44,1,-26],[58,1,-26],[61,0,0]]],"Grasping Eagles":[null,null,[[0,0,0],[5,0,0],[7,5,26],[16,5,26],[19,0,0]]],"Twirling Hammers":[null,[[0,0,0],[13,0,0],[15,-6,1],[22,-6,1],[25,0,0]]],"Dance of Death":[null,[[0,0,0],[27,0,0],[29,25,-8],[46,25,-8],[49,0,0]]],"Scraping Hoof":[null,[[0,0,0],[13,0,0],[15,4,7],[17,4,7],[20,0,0]]],"Squeezing the Peach":[null,[[0,0,0],[16,0,0],[18,1,15],[22,1,15],[25,0,0]]],"Parting of the Snakes":[null,[[0,0,0],[12,0,0],[14,4,-2],[15,4,-2],[18,0,0]],null],"Prance of the Tiger":[null,[[0,0,0],[57,0,0],[59,13,-23],[79,13,-23],[82,0,0],[89,0,0],[91,3,-26],[96,3,-26],[99,0,0]]],"Swinging Pendulum":[null,[[0,0,0],[29,0,0],[31,-19,-17],[44,-19,-17],[47,0,0]]],"Courting the Tiger":[null,[[0,0,0],[25,0,0],[27,8,3],[31,8,3],[34,0,0]]],"Thrusting Lance":[null,[[0,0,0],[22,0,0],[24,0,-4],[27,0,0],[89,0,0],[91,-6,10],[100,-6,10],[103,0,0]]],"Gift of Destruction":[null,[[0,0,0],[40,0,0],[42,0,-6],[44,0,-6],[47,0,0]]],"Fallen Cross":[null,[[0,0,0],[18,0,0],[20,-3,4],[22,-3,4],[25,0,0]]],"Blinding Sacrifice":[null,[[0,0,0],[10,0,0],[12,5,5],[15,5,5],[18,0,0],[80,0,0],[82,-2,-6],[84,-2,-6],[87,0,0]]],"Marriage of the Rams":[null,null,[[0,0,0],[5,0,0],[7,13,-7],[19,13,-7],[22,0,0],[23,3,9],[26,3,9],[29,0,0]]],"Entwined Maces":[null,[[0,0,0],[44,0,0],[46,1,-4],[49,0,0],[62,0,0],[64,-3,-6],[75,-3,-6],[78,0,0]]],"The Bear and the Ram":[null,null,[[0,0,0],[20,0,0],[22,-5,5],[24,-5,5],[27,0,0]]],"Snakes of Wisdom":[null,[[0,0,0],[28,0,0],[30,-10,2],[33,-10,2],[36,0,0]],[[0,0,0],[29,0,0],[31,4,-1],[32,4,-1],[35,0,0],[42,0,0],[44,26,-3],[49,26,-3],[52,0,0]]],"Defying the Rod":[null,[[0,0,0],[62,0,0],[64,2,-6],[66,2,-6],[69,0,0]]]};
+const SEPB={"Charging Ram":[null,[[7900,8350,[0,0,-14,0]],[8650,9100,[0,0,0,0]]]],"Entwined Maces":[null,[[12400,12850,[0,0,0,14]],[14950,15400,[0,0,0,0]]]],"Reprimanding the Bears":[null,[[5500,5950,[18,0,0,-14]],[6750,7200,[0,0,0,0]],[9000,9450,[0,-9,12,0]],[10050,10500,[0,0,0,0]],[11800,12250,[0,0,12,-14]],[12650,13100,[0,0,0,0]]],[[1100,1550,[9,0,0,0]],[2150,2600,[0,0,0,0]],[6200,6650,[0,9,0,0]],[6950,7400,[0,0,0,0]]]],"Circling Windmills":[null,[[2700,3150,[6,-6,-14,0]],[3950,4400,[0,0,0,0]]]],"Falcons of Force":[null,[[14100,14550,[0,0,12,0]],[14850,15300,[0,0,0,0]]]],"Snaking Talon":[null,[[12600,13050,[0,0,0,-14]],[13650,14100,[0,0,0,0]]]],"Fatal Cross":[null,[[1100,1550,[0,-9,0,0]],[1950,2400,[0,0,0,0]],[7700,8150,[0,0,0,-14]],[8650,9100,[0,0,0,0]]]],"Crashing Wings":[null,[[10900,11350,[9,0,12,0]],[11950,12400,[0,0,0,0]]]],"The Back Breaker":[null,[[13400,13850,[6,-6,12,0]],[16350,16800,[0,0,0,0]]]],"Crossed Twigs":[null,[[10700,11150,[-6,-6,-28,0]],[10800,11250,[0,-9,-28,-14]],[11850,12300,[0,0,0,0]],[12450,12900,[0,0,0,0]]]],"Thrusting Prongs":[null,[[3100,3550,[9,0,0,0]],[3500,3950,[0,-18,-28,0]],[3850,4300,[0,0,0,0]],[4350,4800,[0,0,0,0]],[5400,5850,[0,0,-14,0]],[6450,6900,[0,0,0,0]],[10700,11150,[0,0,12,0]],[11450,11900,[0,0,0,0]]]],"Twirling Hammers":[null,[[2500,2950,[9,0,-14,14]],[3850,4300,[0,0,0,0]]]],"Crushing Hammer":[null,[[3100,3550,[0,0,12,0]],[3850,4300,[0,0,0,0]],[5500,5950,[-18,0,0,-14]],[5900,6350,[9,0,0,14]],[6250,6700,[0,0,0,0]],[6750,7200,[0,0,0,0]]]],"Raining Lance":[null,[[9300,9750,[0,0,0,14]],[11450,11900,[0,0,0,0]]]],"Captured Twigs":[null,[[5800,6250,[6,6,-14,0]],[6750,7200,[0,0,0,0]]]],"Flight to Freedom":[null,[[8000,8450,[0,0,12,0]],[9150,9600,[0,0,0,0]],[10600,11050,[6,6,12,14]],[12050,12500,[0,0,0,0]]]],"Twisted Twig":[null,[[8100,8550,[0,0,-14,0]],[9250,9700,[0,0,0,0]]]],"Circling the Storm":[null,[[14400,14850,[-6,-6,-14,0]],[15450,15900,[0,0,0,0]]]],"Gripping Talon":[null,[[5100,5550,[0,0,-14,0]],[6450,6900,[0,0,0,0]],[7700,8150,[0,0,0,14]],[8450,8900,[0,0,0,0]],[10700,11150,[-9,0,0,0]],[11450,11900,[0,0,0,0]]]],"Wings of Silk":[null,[[3300,3750,[0,9,0,0]],[4050,4500,[0,0,0,0]],[8000,8450,[0,0,-28,0]],[8950,9400,[0,0,0,0]]]],"Leap of Death":[null,[[11300,11750,[6,6,0,0]],[12250,12700,[0,0,0,0]],[16800,17250,[0,0,12,0]],[17550,18000,[0,0,0,0]],[19600,20050,[-9,0,-14,-14]],[21350,21800,[0,0,0,0]]]],"Marriage of the Rams":[null,[[400,850,[0,-18,-14,14]],[4350,4800,[0,0,0,0]]],[[4300,4750,[-9,0,-14,0]],[5050,5500,[0,0,0,0]]]],"Obscure Wing":[null,[[5600,6050,[0,-9,0,14]],[6350,6800,[0,0,0,0]]]],"Defying the Storm":[null,[[8200,8650,[0,0,-14,0]],[9050,9500,[0,0,0,0]],[10900,11350,[0,9,-14,0]],[12450,12900,[0,0,0,0]]]],"Squatting Sacrifice":[null,[[5500,5950,[-18,0,-14,-14]],[6650,7100,[0,0,0,0]],[10800,11250,[0,9,0,0]],[13750,14200,[0,0,0,0]]]],"Desperate Falcons":[null,[[13600,14050,[0,0,-28,0]],[14950,15400,[0,0,0,0]]]],"Escape from Death":[null,[[6100,6550,[6,6,0,0]],[6850,7300,[0,0,0,0]],[11400,11850,[0,0,-28,0]],[12250,12700,[0,0,0,0]]]]};
+const aMano=(G,L)=>{const cer=(p,t)=>{for(const c of[...CAMPOS,'mD','mI','pD','pI'])p[c].length=0;for(const c of CAMPOS)if(c!=='pos')p[c].push([-9,-9,0]);p.suelo=0;p.fija=0;p.del=0};cer(G[0]);cer(G[1]);
+ for(const[a,b,o]of L)[['yo',0],['el',1]].forEach(([k,i])=>{const q=o[k];for(const c in q||{}){let v=q[c];if(/^p[DI]$/.test(c)&&Array.isArray(v))v={p:[v[0],v[1]],g:v[2],sube:a<0?0:8};G[i][c].push([a,b,/^m/.test(c)&&v.a&&i===0?{de:0,...v}:v])}});
+ for(const p of G)for(const c in p)if(Array.isArray(p[c])&&p[c][0]&&Array.isArray(p[c][0]))p[c].sort((x,y)=>x[0]-y[0])};
 function guion(d){
  if(d.G3!==undefined)return d.G3;if(!d.S)prepara(d);if(!d.S.length)return d.G3=null;
  const aj=AJUSTE[d.n]||{},atk=d.atk||'',hs=d.r.split('+'),k1=d.k_||1,pz=p=>[(p[0]-d.c0[0])/k1,(p[1]-d.c0[1])/k1],G=[],P=()=>Object.fromEntries([...CAMPOS,'mD','mI','pD','pI'].map(c=>[c,[]]));
@@ -650,7 +725,7 @@ function guion(d){
   if(i&&aj.suj===i&&ult(G[1],'mD').nel)for(const q of'DI')G[1]['m'+q].push([t0+80,t0+520,{l:[20,15,28],m:'a'}]);
   if(aj.sm?.[i])for(const q in aj.sm[i])G[1]['m'+q].push([t0+120,t0+620,{l:aj.sm[i][q],m:'a',ag:1,k0:'s',de:'D',herido:1}]);
   if(i)for(const q of'DI'){const u=ult(G[1],'m'+q);if(u.ag&&u.k0!=='s'&&!AGi[u.de])G[1]['m'+q].push([t0+150,t0+650,{l:[14,20,10],m:'a',herido:1}])}
-  const pega0=l=>s.gs.some(g=>{const w=TIPO(g.w,g.t);return!/pie|rodilla|cabeza|hombro/.test(w.k)&&(w.dos||(/izquierd/i.test(g.w)&&!/derech/i.test(g.w)?'I':'D')===l)});for(const l in AGi)if(!pega0(l))toma(l,t0+180,t0+620);
+  const pega0=l=>s.gs.some(g=>{const w=TIPO(g.w,g.t);return!/pie|rodilla|cabeza|hombro/.test(w.k)&&(w.dos||(/izquierd/i.test(g.w)&&!/derech/i.test(g.w)||d.n==='Gift of Destiny'&&/^Llave/.test(g.w)?'I':'D')===l)});for(const l in AGi)if(!pega0(l))toma(l,t0+180,t0+620);
   if(pasos.length)t+=kicks.length?650:aj.vuelta?.[i]?1050:250;
   const ev=[];let ki=0;s.gs.forEach((g,k)=>ev.push({g,k,kick:g.pie&&kicks[ki]?kicks[ki++]:null}));while(ki<kicks.length)ev.push({kick:kicks[ki++]});
   G.slice(1).forEach((p,x)=>{if(!p.goles||!lanzado[x]||!/combinaci| y (pat|pu[nñ])/.test(p.at))return;let te=t;for(const e of ev){const w=e.g&&TIPO(e.g.w,e.g.t);if(e.g&&quien(e.g)===x+1&&w.b){const m=e.g.t.replace(/^2/,''),lp=/^(pierna|pie|tobillo|rodilla)/.test(m),l=m.slice(-1),ky=(lp?'p':'m')+l;if(/[DI]/.test(l)&&!p.hecho[ky]&&(lp||/^(brazo|codo|ante|mun)/.test(m)))lanza(p,x,t0+te+300,l,lp,'')}te+=e.kick?950:750}});
@@ -701,7 +776,7 @@ function guion(d){
   pon1(p,{pos:m,h:14,yaw:yw,lean:ab?86:-86,lad:0,tw:0,cp:ab?-8:6,cy:0,cl:0,sue:1},t0,t1);
   for(const q of['D','I']){const s=LADO(q),R=[Math.cos(yw*RD),Math.sin(yw*RD)];p['p'+q].push([t0,t1,{p:[m[0]-dir[0]*(q==='D'?84:72)+R[0]*s*13,m[1]-dir[1]*(q==='D'?84:72)+R[1]*s*13],z:q==='I'&&!ab?0:0,g:yw}]);p['m'+q].push([t0,t1,{l:ab?[8,26,62]:[8,s>0?24:20,22],m:'a'}])}}
  function golpe3(o){const{s,i,g,qi,r,tn,w,de,te,tc,cen,alt,A}=o,b=tn.replace(/[DI]$/,''),lt=/[DI]$/.test(tn)?tn.slice(-1):'';
-  const l=/izquierd/i.test(g.w)&&!/derech/i.test(g.w)?'I':/derech/i.test(g.w)?'D':w.dos?'D':'D',ls=w.dos?['D','I']:[l],pie=w.k==='pie'||w.k==='rodilla',atras=/atr[aá]s|cuchara|coz|empuje$/i.test(g.w);
+  const l=/izquierd/i.test(g.w)&&!/derech/i.test(g.w)||d.n==='Gift of Destiny'&&/^Llave/.test(g.w)?'I':/derech/i.test(g.w)?'D':w.dos?'D':'D',ls=w.dos?['D','I']:[l],pie=w.k==='pie'||w.k==='rodilla',atras=/atr[aá]s|cuchara|coz|empuje$/i.test(g.w);
   // --- postura del rival que recibe: si hace falta, baja la cabeza o gira ---
   const cab=/ojos|nariz|menton|garganta|sien|mandibula|mastoides|cuello|nuca/.test(b);
   if(!r.suelo&&!r.fija&&cab&&w.k==='rodilla')pon1(r,{lean:74,h:74,cp:-14,lad:0},te-60,tc-90);else if(!r.suelo&&!r.fija&&cab&&w.k==='pie'&&!w.bajo&&!w.pisa&&ult(r,'lean')<20&&!/ojos/.test(b))pon1(r,{lean:34,h:78},te-60,tc-90);
@@ -765,7 +840,7 @@ function guion(d){
   else pon1(r,{cp:ult(r,'cp')>0?-6:8},tc,t2)}
  if(aj.suelta){const[i,q]=aj.suelta,t=(hitos.filter(h=>h.i===i)[q||0]?.t||off[i]+500)+120,o=pose3(G,t)[1];arm.push([t,null,[...o.bD[1]],[o.bD[1][0]+o.t.R[0]*46-o.t.F[0]*14,o.bD[1][1]+o.t.R[1]*46-o.t.F[1]*14,4],o.v.yaw])}
  if(/nelson/.test(atk)){const R=G[1],tr=Math.min(...['D','I'].map(l=>{const k=R['m'+l],j=k.findLastIndex(x=>x[2].nel);return k[j+1]?k[j+1][0]:1e9}));for(const l of'DI'){const k=a['m'+l];for(const x of k)if(x[2]===GUA[l]&&x[0]<tr-60)x[2]=NEL;if(tr<1e9){const j=k.findIndex(x=>x[0]>=tr),n=j<0?k.length:j;if(k[n-1][2]===NEL&&!(k[n]&&k[n][0]<tr+500))k.splice(n,0,[tr,tr+420,GUA[l]])}}}
- const cams=esCam(),caz=[[-9,-9,cams]];{let z=cams;const lado=((cams-GH(hs[0]))%360+540)%360-180>0?90:-90;d.S.forEach((s,i)=>{if(G[2]){const ts=[...hitos.filter(x=>x.i===i).map(x=>x.t),off[i+1]-60],Cs=ts.map(t=>pose3(G,t));let me=-1e9,b=z;for(let dz=-105;dz<=105;dz+=7){const cR=DH(z+dz+90);let n=0;Cs.forEach((C,j)=>{const x=C.map(o=>{const m=o.v.sue?o.P:V3.m(o.P,o.cab,.4);return m[0]*cR[0]+m[1]*cR[1]});for(const[u,w]of[[0,1],[0,2],[1,2]]){const f=C[u].v.sue||C[w].v.sue?.35:1;n+=f*Math.min(48,Math.abs(x[u]-x[w]))/Cs.length}});n-=Math.abs(dz)*(i?.16:.02);if(n>me){me=n;b=z+dz}}if(Math.abs(b-z)>9||!i){caz.push(i?[off[i]+60,off[i]+850,b]:[-9,-9,b]);z=b}return}if(aj.voltea===VN&&i<aj.suj)return;const h=hitos.filter(x=>x.i===i),tt=h.length?h[0].t:off[i]+700,C=pose3(G,tt),fin=pose3(G,off[i+1]-1).slice(1).find(o=>o.v.sue),q=C[h[0]?.qi||1],m=fin?(o=>{const L=V3.s(o.cab,o.P);return Math.atan2(L[0],-L[1])/RD})(fin):Math.atan2(q.P[0]-C[0].P[0],-(q.P[1]-C[0].P[1]))/RD;let w=giraA(z,m+lado),df=w-z;if(Math.abs(df)>90){const w2=giraA(z,m-lado);if(Math.abs(w2-z)<Math.abs(df))w=w2;df=w-z}if(Math.abs(df)>28){const z2=w-Math.sign(df)*12;caz.push(fin?[off[i]+500,off[i+1]-500,z2]:[off[i]+80,off[i]+900,z2]);z=z2}})}
+ if(A_MANO[d.n])aMano(G,A_MANO[d.n]);if(SEPA[d.n])SEPA[d.n].forEach((K,r)=>{if(K&&G[r])G[r].sep=K.map((e,i)=>[i?K[i-1][0]*200:-9,e[0]*200,[e[1],e[2]]])});if(SEPB[d.n])SEPB[d.n].forEach((K,r)=>{if(K&&G[r])for(const[c,z]of[['sep2',0],['inc',2]])G[r][c]=[[-9,-8,[0,0]],...K.map(e=>[e[0],e[1],e[2].slice(z,z+2)])]});const cams=esCam(),caz=[[-9,-9,cams]];{let z=cams;const lado=((cams-GH(hs[0]))%360+540)%360-180>0?90:-90;d.S.forEach((s,i)=>{if(G[2]){const ts=[...hitos.filter(x=>x.i===i).map(x=>x.t),off[i+1]-60],Cs=ts.map(t=>pose3(G,t));let me=-1e9,b=z;for(let dz=-105;dz<=105;dz+=7){const cR=DH(z+dz+90);let n=0;Cs.forEach((C,j)=>{const x=C.map(o=>{const m=o.v.sue?o.P:V3.m(o.P,o.cab,.4);return m[0]*cR[0]+m[1]*cR[1]});for(const[u,w]of[[0,1],[0,2],[1,2]]){const f=C[u].v.sue||C[w].v.sue?.35:1;n+=f*Math.min(48,Math.abs(x[u]-x[w]))/Cs.length}});n-=Math.abs(dz)*(i?.16:.02);if(n>me){me=n;b=z+dz}}if(Math.abs(b-z)>9||!i){caz.push(i?[off[i]+60,off[i]+850,b]:[-9,-9,b]);z=b}return}if(aj.voltea===VN&&i<aj.suj)return;const h=hitos.filter(x=>x.i===i),tt=h.length?h[0].t:off[i]+700,C=pose3(G,tt),fin=pose3(G,off[i+1]-1).slice(1).find(o=>o.v.sue),q=C[h[0]?.qi||1],m=fin?(o=>{const L=V3.s(o.cab,o.P);return Math.atan2(L[0],-L[1])/RD})(fin):Math.atan2(q.P[0]-C[0].P[0],-(q.P[1]-C[0].P[1]))/RD;let w=giraA(z,m+lado),df=w-z;if(Math.abs(df)>90){const w2=giraA(z,m-lado);if(Math.abs(w2-z)<Math.abs(df))w=w2;df=w-z}if(Math.abs(df)>28){const z2=w-Math.sign(df)*12;caz.push(fin?[off[i]+500,off[i+1]-500,z2]:[off[i]+80,off[i]+900,z2]);z=z2}})}
  function esCam(){if(aj.cam!==undefined)return aj.cam;const g=GH(hs[0]);if(aj.voltea)return g+aj.voltea;let n=0;for(const h of hitos){const C=pose3(G,h.t),q=punto3(C[h.qi],h.n),L=DH(g-90),m=C[h.qi].P,yo=C[0].P;n+=Math.sign((q[0]-(m[0]+yo[0])/2)*L[0]+(q[1]-(m[1]+yo[1])/2)*L[1])*1+(h.l==='I'?.35:-.35)}return g+(n>=-.5?-90:90)}
  // en las técnicas pegadas la cámara busca el lado donde se ven las manos, el golpe y las dos cabezas
  const con=/oso|nelson|llave|estrang|placaje|inmoviliz/i.test(atk)||PEGADAS.has(d.n);if(con&&!G[2]&&aj.voltea!==VN){const se=Math.sin(9*RD),ce=Math.cos(9*RD);

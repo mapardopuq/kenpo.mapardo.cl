@@ -1332,7 +1332,7 @@ function punto3(o,n){const l=/[DI]$/.test(n)?n.slice(-1):'',b=l?n.slice(0,-1):n,
 const desde=(tr,t)=>{let s=0;for(let i=0;i<tr.length;i++){const e=tr[i];if(t<e[0])break;if(e[1]<=t||e[1]<=e[0])s=i}return s};
 const lee=(tr,t)=>{let r=null;for(let i=desde(tr,t);i<tr.length;i++){const[a,b,x]=tr[i];if(t<a)break;const k=b<=a?1:suave((t-a)/(b-a));r=r===null||k>=1?x:Array.isArray(x)?[r[0]+(x[0]-r[0])*k,r[1]+(x[1]-r[1])*k]:r+(x-r)*k}return r};
 const CAMPOS=['pos','h','yaw','lean','lad','tw','cp','cy','cl','sue','sa'];
-const valores=(p,t)=>{const v={};for(const c of CAMPOS)v[c]=lee(p[c],t);return v};
+const valores=(p,t)=>{const v={};for(const c of CAMPOS)v[c]=lee(p[c],t);if(p.sep){const e=lee(p.sep,t);if(e)v.pos=[v.pos[0]+e[0],v.pos[1]+e[1]]}if(p.sep2){const e=lee(p.sep2,t),f=lee(p.inc,t);if(e){v.pos=[v.pos[0]+e[0],v.pos[1]+e[1]];v.lean+=f[0];v.lad+=f[1]}}return v};
 // extremidades: cada objetivo da [articulación media, punta]
 function brazo3(o,l,e,otro){const s=l==='D'?1:-1,H=o['h'+l],polo=V3.a(V3.a([0,0,-1],o.t.R,.3*s),o.t.F,-.15),loc=q=>en(o.P,o.t,[q[0],q[1]*s,q[2]]);
  if(e.l)return hueso2(H,loc(e.l),BRZ,e.po?V3.a(V3.a(o.t.F.map(x=>x*e.po[0]),o.t.R,e.po[1]*s),o.t.U,e.po[2]):e.alto?V3.a(o.t.R.map(x=>x*s),[0,0,.5]):polo);
