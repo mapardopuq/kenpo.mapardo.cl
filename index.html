@@ -407,13 +407,69 @@ function cuello(o,otro){const t=o.t,c=o.c,f=[V3.d(c.F,t.F),V3.d(c.F,t.R),V3.d(c.
  const b0=m0(g,p);let q=Math.atan2(V3.d(c.U,b0.R),V3.d(c.U,b0.U))/RD;g=dobla1(g,58);
  if(otro&&!o.v.sue){const v=V3.s(otro.cab,o.cab),x=V3.d(v,t.F),y=V3.d(v,t.R),n=Math.hypot(x,y),w=.85*(1-suave((Math.abs(o.v.cp)-10)/16))*(1-suave((Math.abs(o.v.lean)-30)/25))*suave(n/14);g+=(dobla1(Math.atan2(y,x)/RD,55)-g)*w}
  const m=m0(g,tope(p,-42,40)),a=dobla1(q,32)*RD,U=V3.a(m.U.map(x=>x*Math.cos(a)),m.R,Math.sin(a));o.c={F:m.F,U,R:cruz(U,m.F)};o.cab=en(o.bas,o.c,[2,0,21])}
-function acomoda(a,v,e,L){let m=V3.a(a,V3.u(v),L[0]);for(let i=0;i<5;i++){m=V3.a(e,V3.u(V3.s(m,e)),L[1]);m=V3.a(a,V3.u(V3.s(m,a)),L[0])}return[m,V3.a(m,V3.u(V3.s(e,m)),L[1])]}
-posa=function(g,t){const C=cruda(g,t);if(g.PO)C.forEach((o,i)=>cuello(o,i?C[0]:null));if(!g.PO||g.haciendo)return C;if(!g.SO){g.haciendo=1;g.SO=solido(g);g.haciendo=0;g.AF=[];
+// límites de cada articulación respecto del tronco (brazo) o la cadera (pierna). dir = hueso de arriba, sh = hueso de abajo
+// el giro del hueso se mide con el camino más corto desde la postura de descanso (brazo o pierna colgando)
+function gradosArt(k,l,a,m,e,mk){const s=l==='D'?1:-1,th=V3.u(V3.s(m,a)),sh=V3.u(V3.s(e,m)),W=v=>[V3.d(v,mk.F),V3.d(v,mk.R)*s,V3.d(v,mk.U)],T=W(th),S=W(sh),fl=Math.acos(Math.max(-1,Math.min(1,V3.d(th,sh))))/RD;
+ let g=null;const c=1-T[2];if(c>.12&&fl>14){const x=T[0],y=T[1],z=T[2],h=1/c,F=[1-x*x*h,-x*y*h,x],M=[x*y*h,-(1-y*y*h),-y];let q=[0,1,2].map(i=>S[i]-T[i]*(S[0]*T[0]+S[1]*T[1]+S[2]*T[2]));if(k==='p')q=q.map(v=>-v);g=Math.atan2(V3.d(q,M),V3.d(q,F))/RD}
+ return{fl,g,at:T[0],ad:-T[1],T}}
+// cuánto se pasa, en grados: [doblez, giro, hacia atrás, hacia adentro]
+// cuánto puede rotar el hombro (hacia adentro, hacia afuera) depende de dónde está el brazo: colgando, adelante, al costado o arriba
+function giroHombro(g,T){const h=Math.hypot(T[0],T[1]),p=Math.max(0,Math.min(1,Math.atan2(T[1],T[0])/RD/90)),z=Math.max(0,T[2]),c=T[2]<0?1-suave(h/.75):0,x=(a,b,q)=>a+(b-a)*q;return Math.max(0,g-x(x(148-35*z,78,p),92,c),-x(x(32,95+45*z,p),65,c)-g)}
+function excesoArt(k,l,a,m,e,mk){const r=gradosArt(k,l,a,m,e,mk),t=x=>Math.asin(Math.max(-1,Math.min(1,x)))/RD;const at=t(-r.at),ad=t(r.ad),B=k==='b';const hz=Math.min(1,Math.abs(r.T[1]));
+ return[Math.max(0,r.fl-(B?152:148)),r.g===null?0:B?giroHombro(r.g,r.T):Math.max(0,r.g-50,-62-r.g),Math.max(0,at-(B?58-30*hz:32),B||r.at<.2?0:Math.atan2(r.T[0],-r.T[2])/RD-125),Math.max(0,ad-(B?r.at>.2?48:12:34),B?0:-ad-68)]}
+// último paso: busca, a lo largo de toda la técnica, el giro de codo o rodilla que respeta los límites, no se mete en los cuerpos y cambia de a poco. La mano y el pie no se mueven
+const NG=24,PG=360/NG;
+// pie: 0 = la rodilla apunta igual que el pie; vale según cuánto dobla la rodilla
+const pieCon=(o,l,k,e)=>{const c=o['c'+l],h=[k[0]-(c[0]+e[0])/2,k[1]-(c[1]+e[1])/2,0],n=V3.l(h);if(n<5||o.v.sue||e[2]>14)return[0,0];const f=marco(o['f'+l],0,0).F;return[Math.atan2(f[0]*h[1]-f[1]*h[0],f[0]*h[0]+f[1]*h[1])/RD,suave((n-5)/10)]};
+// el tobillo dobla hasta cierto punto; si la canilla se inclina más, el talón sube y el pie queda sobre la base de los dedos
+const TOB=38;
+function apoya(o,l){const c=o['c'+l];let[k,e]=o['p'+l];if(o.v.sue||e[2]>16)return;const w=1-suave((e[2]-9)/7);let y=o['f'+l];
+ {const[d,p]=pieCon(o,l,k,e),x=Math.abs(d)-42;if(x>0)o['f'+l]=y+=Math.sign(d)*Math.min(x,60)*suave((180-Math.abs(d))/35)*p*w}
+ const F=marco(y,0,0).F,b=V3.a(V3.a(e,F,11),[0,0,1],-4),pol=V3.s(k,c),incl=(k,e)=>Math.asin(Math.max(-1,Math.min(1,V3.d(V3.u(V3.s(k,e)),F))))/RD;let q=0,K=k,E=e;const pone=q=>{const a=q*RD,G=V3.a(F.map(v=>v*Math.cos(a)),[0,0,1],-Math.sin(a)),U=V3.a(F.map(v=>v*Math.sin(a)),[0,0,1],Math.cos(a));E=V3.a(V3.a(b,G,-11),U,4);[K,E]=hueso2(c,E,PRN,pol)};
+ if(incl(k,e)<=TOB)return;let lo=0,hi=78;for(let i=0;i<9;i++){q=(lo+hi)/2;pone(q);incl(K,E)-q>TOB?lo=q:hi=q}q=hi*w;pone(q);if(K[2]<6)K[2]=6;o['p'+l]=[K,E];o['z'+l]=q}
+// el tronco no gira ni se dobla sobre la cadera más de lo posible: la cadera lo acompaña
+function cadera(o){const a=o.pel,b=o.t,malo=p=>Math.abs(Math.atan2(V3.d(b.F,p.R),V3.d(b.F,p.F)))/RD>46||V3.d(b.U,p.F)<-.56;if(!malo(a))return;let r=a;for(let w=.1;w<=1.01;w+=.1){const U=V3.u(V3.m(a.U,b.U,w)),f=V3.a(V3.m(a.F,b.F,w),[0,0,0]),F0=V3.a(f,U,-V3.d(f,U)),F=V3.l(F0)>.05?V3.u(F0):b.F;r={F,U,R:cruz(U,F)};if(!malo(r))break}o.pel=r;o.cD=en(o.P,r,[0,9,-3]);o.cI=en(o.P,r,[0,-9,-3])}
+// el pie no mira más allá de lo que la cadera permite: hacia afuera 78 grados, hacia adentro 38; si se pasa, pivotea
+const pasoPie=(o,l)=>{const F=o.pel.F;if(o.v.sue||Math.hypot(F[0],F[1])<.35)return null;return(l==='D'?1:-1)*(((o['f'+l]-Math.atan2(F[0],-F[1])/RD)%360+540)%360-180)};
+function pies(g){const T=g.off[g.off.length-1]-1,N=Math.ceil(T/PS)+1,X=[];for(let n=0;n<N;n++)X.push(posa(g,Math.min(T,n*PS)));
+ return X[0].map((_,i)=>{const r={};for(const l of'DI'){let a=0,hay=0;const S=X.map(C=>{let d=pasoPie(C[i],l);if(d===null)return a*=.8;if(Math.abs(d)>125){if(a>20&&d>0)d-=360;else if(a<-20&&d<0)d+=360}a=d>78?78-d:d<-38?-38-d:0;if(a)hay=1;return a});
+  if(hay)r[l]=S.map((_,n)=>{let x=0,w=0;for(let h=-4;h<=4;h++)if(n+h>=0&&n+h<N){const e=Math.exp(-h*h/6);w+=e;x+=S[n+h]*e}return Math.round(x/w*(l==='D'?1:-1)*10)/10})}return r})}
+function pivota(o,l,q){const e=o['p'+l][1],w=1-suave((e[2]-9)/9);if(Math.abs(q)<.5)return;const a=marco(o['f'+l],0,0).F,b=marco(o['f'+l]+=q,0,0).F;o['p'+l]=[o['p'+l][0],V3.a(V3.a(e,a,10*w),b,-10*w)]}
+// giro del antebrazo: 0 = pulgar hacia el brazo, 90 = palma arriba, -90 = palma abajo
+function giroAnte(l,h,m,e,n){const a=V3.u(V3.s(e,m)),u=V3.u(V3.s(m,h)),c=V3.d(u,a);if(c>.9)return null;const y=V3.u(V3.a(V3.a([0,0,0],u,-1),a,c)),w=cruz(a,y),p=V3.a(n,a,-V3.d(n,a));if(V3.l(p)<.35)return null;return Math.atan2(V3.d(p,y),V3.d(p,w)*(l==='D'?1:-1))/RD}
+const TOPA=88;
+function munecas(g){const T=g.off[g.off.length-1]-1,N=Math.ceil(T/PS)+1,X=[];for(let n=0;n<N;n++)X.push(posa(g,Math.min(T,n*PS)));
+ return X[0].map((_,i)=>{const r={};for(const l of'DI'){let a=0,hay=0;const S=X.map(C=>{const o=C[i];if(!o['n'+l])return 0;let d=giroAnte(l,o['h'+l],...o['b'+l],o['n'+l].n);if(d===null)return a*=.8;if(Math.abs(d)>125){if(a>20&&d>0)d-=360;else if(a<-20&&d<0)d+=360}a=d>TOPA?TOPA-d:d<-TOPA?-TOPA-d:0;if(a)hay=1;return a});
+  if(hay)r[l]=S.map((_,n)=>{let x=0,w=0;for(let h=-2;h<=2;h++)if(n+h>=0&&n+h<N){const e=Math.exp(-h*h/2);w+=e;x+=S[n+h]*e}return Math.round(x/w*10)/10})}return r})}
+function articula(g){const T=g.off[g.off.length-1]-1,N=Math.ceil(T/PS)+1,X=[];for(let n=0;n<N;n++)X.push(posa(g,Math.min(T,n*PS)));
+ const cu=X.map(C=>C.map(z=>[en(z.P,z.t,[0,0,6]),en(z.P,z.t,[0,0,46]),z.cab]));
+ return X[0].map((_,i)=>{const R={};for(const k of'bp')for(const l of'DI'){const id=k+l,h=(k==='b'?'h':'c')+l,mk=o=>k==='b'?o.t:o.pel;let peor=0;const E=X.map(C=>V3.s(C[i][id][1],C[i][h])),M=X.map(C=>V3.s(C[i][id][0],C[i][h])),dm=E.map((e,n)=>n?V3.l(V3.s(e,E[n-1])):0);
+   X.forEach((C,n)=>{const o=C[i],x=excesoArt(k,l,o[h],o[id][0],o[id][1],mk(o));if(k==='b'&&o['n'+l])peor=Math.max(peor,Math.abs(giroAnte(l,o[h],...o[id],o['n'+l].n)||0)-TOPA);if(k==='p'){const[d,p]=pieCon(o,l,...o[id]);peor=Math.max(peor,(Math.abs(d)-40)*p)}peor=Math.max(peor,x[1],x[2],x[3],n&&V3.l(V3.s(M[n],M[n-1]))-dm[n]>17?99:0)});if(peor<6)continue;
+   // cuando el codo, el antebrazo o la rodilla es lo que golpea, casi no se toca
+   const pega=X.map((_,n)=>i?0:Math.max(0,...(g.hitos||[]).filter(q=>q.l===l&&(k==='b'?/codo|ante/:/rodilla/).test(q.k||'')).map(q=>1-Math.abs(q.t-n*PS)/260)));
+   const V=[],co=X.map((C,n)=>{const o=C[i],a=o[h],[m,e]=o[id],u=V3.u(E[n]),q=[],vs=[];
+    for(let j=0;j<NG;j++){const y=(j>NG/2?j-NG:j)*PG,v=j?rota(M[n],u,y*RD):M[n],p=V3.a(a,v),x=excesoArt(k,l,a,p,e,mk(o));vs.push(v);let c=(x[1]**2+x[2]**2+x[3]**2)*.05+Math.abs(y)*.06+y*y*.0012+(j?pega[n]*(150+y*y*.2):0);if(p[2]<7)c+=(7-p[2])**2*2;if(k==='p'){const[d,z]=pieCon(o,l,p,e);c+=Math.max(0,Math.abs(d)-28)**2*.03*z}
+     // el codo prefiere quedar bajo: levantarlo sobre el hombro solo si hace falta
+     if(k==='b'&&o['n'+l]){const q=Math.abs(giroAnte(l,a,p,e,o['n'+l].n)||0)-TOPA;if(q>0)c+=Math.min(q,60)**2*.022}
+     if(k==='b'){const z=V3.d(V3.u(v),o.t.U),z0=V3.d(V3.u(M[n]),o.t.U);c+=Math.max(0,z-Math.max(.15,z0))*70}
+     if(j)C.forEach((z,w)=>{if(k==='p'&&w===i)return;const pe=q=>{const A=cercanos(q,q,cu[n][w][0],cu[n][w][1]),d=Math.hypot(A[2],A[3],A[4]),H=V3.l(V3.s(q,cu[n][w][2]));return Math.max(0,(w===i?15:18)-d)+Math.max(0,19-H)};const D=Math.max(0,pe(p)-pe(m))+Math.max(0,pe(V3.m(p,e,.35))-pe(V3.m(m,e,.35)));c+=D*D*.25+D});q.push(c)}V.push(vs);return q});
+   // camino más barato en el tiempo: cuesta que el codo o la rodilla cambien de lado más rápido que la mano o el pie
+   let b=co[0];const P=[];for(let n=1;n<N;n++){const q=[],p=[];for(let j=0;j<NG;j++){const v=V[n][j];let mj=1e9,w=0;for(let f=0;f<NG;f++){if(b[f]>=mj)continue;const z=V[n-1][f],D=Math.max(0,Math.hypot(v[0]-z[0],v[1]-z[1],v[2]-z[2])-dm[n]*.8),c=b[f]+D*D*.12+D**4*.002;if(c<mj){mj=c;w=f}}q.push(mj+co[n][j]);p.push(w)}b=q;P.push(p)}
+   let j=b.indexOf(Math.min(...b));const S=[j];for(let n=N-1;n;n--)S.unshift(j=P[n-1][j]);
+   const F=S.map((j,n)=>{const u=V3.u(E[n]),v=V[n][j];return V3.a(v,u,-V3.d(v,u))});
+   R[id]=F.map((_,n)=>{let x=[0,0,0];for(let h=-2;h<=2;h++)if(F[n+h])x=V3.a(x,F[n+h],Math.exp(-h*h/(pega[n]?.5:2.6)));return V3.u(x).map(v=>Math.round(v*1e3)/1e3)})}return R})}
+function acomoda(a,v,e,L){{const q=V3.s(e,a),n=V3.l(q),mn=L===BRZ?17.4:25.5;if(n<mn)e=V3.a(a,n>1?q:v,mn/(n>1?n:V3.l(v)||1))}let m=V3.a(a,V3.u(v),L[0]);for(let i=0;i<5;i++){m=V3.a(e,V3.u(V3.s(m,e)),L[1]);m=V3.a(a,V3.u(V3.s(m,a)),L[0])}return[m,V3.a(m,V3.u(V3.s(e,m)),L[1])]}
+// lo ya calculado en segundo plano se entrega aquí
+let PREV=null;
+posa=function(g,t){const C=cruda(g,t);if(g.PO)C.forEach((o,i)=>cuello(o,i?C[0]:null));if(!g.PO||g.haciendo)return C;if(!g.SO&&PREV){Object.assign(g,PREV);PREV=null}if(!g.SO){g.AR=g.FY=g.GA=null;g.haciendo=1;g.SO=solido(g);g.haciendo=0;g.AF=[];
   // afina: en el instante de cada golpe, lo que pega queda sobre el blanco
-  for(let z=0;z<3;z++)g.hitos.forEach((h,n)=>{const C=posa(g,h.t),q=punto3(C[h.qi],h.n),o=C[0],p=h.k==='cabeza'||h.k==='hombro',e=h.k==='codo'?o['b'+h.l][0]:h.k==='ante'?V3.m(...o['b'+h.l],.55):h.k==='rodilla'?o['p'+h.l][0]:h.k==='pie'?o['p'+h.l][1]:h.k==='cabeza'?o.cab:p?o['h'+h.l]:o['b'+h.l][1],v=V3.s(q,e),l=V3.l(v);if(l<9)return;const u=V3.a([0,0,0],v,(l-6)/l),A=g.AF[n]??={t:h.t,k:p?'':(/pie|rodilla/.test(h.k)?'p':'b')+h.l,v:[0,0,0]};A.v=V3.a(A.v,u);const m=V3.l(A.v);if(m>48)A.v=A.v.map(x=>x*48/m)})}
+  for(let z=0;z<3;z++)g.hitos.forEach((h,n)=>{const C=posa(g,h.t),q=punto3(C[h.qi],h.n),o=C[0],p=h.k==='cabeza'||h.k==='hombro',e=h.k==='codo'?o['b'+h.l][0]:h.k==='ante'?V3.m(...o['b'+h.l],.55):h.k==='rodilla'?o['p'+h.l][0]:h.k==='pie'?o['p'+h.l][1]:h.k==='cabeza'?o.cab:p?o['h'+h.l]:o['b'+h.l][1],v=V3.s(q,e),l=V3.l(v);if(l<9)return;const u=V3.a([0,0,0],v,(l-6)/l),A=g.AF[n]??={t:h.t,k:p?'':(/pie|rodilla/.test(h.k)?'p':'b')+h.l,v:[0,0,0]};A.v=V3.a(A.v,u);const m=V3.l(A.v);if(m>48)A.v=A.v.map(x=>x*48/m)});g.FY=pies(g);g.AR=articula(g);g.GA=munecas(g)}
  const x=Math.max(0,Math.min(g.SO.length-1,t/PS)),n=Math.floor(x),A=g.SO[n],B=g.SO[Math.min(n+1,g.SO.length-1)],f=x-n;
- C.forEach((o,i)=>{const d=j=>V3.m(A[i][j],B[i][j],f),q=d(0),ex={};if(!i)for(const h of g.AF)if(h){const w=suave(1-Math.abs(t-h.t)/300);if(w>0){q[0]+=h.v[0]*.45*w;q[1]+=h.v[1]*.45*w;if(h.k)ex[h.k]=V3.a(ex[h.k]||[0,0,0],h.v,w)}}for(const k of['P','bas','cab','hD','hI','cD','cI'])o[k]=V3.a(o[k],q);
-  [['b','D'],['b','I'],['p','D'],['p','I']].forEach(([k,l],j)=>{const a=o[(k==='b'?'h':'c')+l],x=ex[k+l]||[0,0,0],e=V3.a(V3.a(o[k+l][1],d(2+j*2)),x);o[k+l]=acomoda(a,V3.a(d(1+j*2),x),e,k==='b'?BRZ:PRN);for(const p of o[k+l])if(p[2]<5)p[2]=5});if(g.palmas)for(const l of'DI')o['n'+l]=palma(o,g.G[i]['m'+l],l,t)});return C};
+ C.forEach((o,i)=>{cadera(o);const d=j=>V3.m(A[i][j],B[i][j],f),q=d(0),ex={};if(!i)for(const h of g.AF)if(h){const w=suave(1-Math.abs(t-h.t)/300);if(w>0){q[0]+=h.v[0]*.45*w;q[1]+=h.v[1]*.45*w;if(h.k)ex[h.k]=V3.a(ex[h.k]||[0,0,0],h.v,w)}}for(const k of['P','bas','cab','hD','hI','cD','cI'])o[k]=V3.a(o[k],q);
+  [['b','D'],['b','I'],['p','D'],['p','I']].forEach(([k,l],j)=>{const a=o[(k==='b'?'h':'c')+l],x=ex[k+l]||[0,0,0],e=V3.a(V3.a(o[k+l][1],d(2+j*2)),x);o[k+l]=acomoda(a,V3.a(d(1+j*2),x),e,k==='b'?BRZ:PRN);const fy=k==='p'&&g.FY?.[i][l];if(fy)pivota(o,l,fy[n]+((fy[n+1]??fy[n])-fy[n])*f);const ar=g.AR?.[i][k+l];if(ar){const m0=o[k+l][0],L=k==='b'?BRZ:PRN;o[k+l]=hueso2(a,o[k+l][1],L,V3.m(ar[n],ar[n+1]||ar[n],f));
+   // si el codo o la rodilla es lo que golpea, en ese momento va a su blanco y la mano o el pie la acompaña
+   if(!i){let w=0;for(const h of g.hitos)if(h.l===l&&h.k===(k==='b'?'codo':'rodilla'))w=Math.max(w,suave(1.25-Math.abs(t-h.t)/260));if(w){const[m1,e1]=o[k+l],m=V3.a(a,V3.u(V3.s(V3.m(m1,m0,w),a)),L[0]);o[k+l]=[m,V3.a(e1,V3.s(m,m1))]}}}for(const p of o[k+l])if(p[2]<5)p[2]=5});if(g.AR)for(const l of'DI')apoya(o,l);if(g.palmas)for(const l of'DI'){o['n'+l]=palma(o,g.G[i]['m'+l],l,t);const ga=g.GA?.[i][l];if(ga&&o['n'+l]){const q=(ga[n]+((ga[n+1]??ga[n])-ga[n])*f)*(l==='D'?1:-1);if(Math.abs(q)>.5){const a=V3.u(V3.s(o['b'+l][1],o['b'+l][0])),m=o['n'+l];o['n'+l]={...m,d:rota(m.d,a,q*RD*SG),n:rota(m.n,a,q*RD*SG),x:rota(m.x,a,q*RD*SG)}}}}});return C};
+const SG=-1;
 
 if(trab)return g=>{posa(g,0);return g};
 // ---------- hacia dónde mira la palma en cada movimiento, y qué forma tiene la mano ----------
@@ -745,6 +801,8 @@ function manos3(V,N,{d,n,x,h:H},q){if(q!=='p'&&N[2]<9){const z=[d[0],d[1],0];d=V
  V.cuadro([p(-.5,-3.6,2.75),p(-.5,3.6,2.75),p(8.6,4.6,2.7),p(8.6,-4.6,2.7)],PAL3);for(const[a,b,c,e]of[[2.2,4.3,4.6,-3.8],[5,4.4,6.6,-3.6]])V.cono(p(a,b,2.95),p(c,e,2.95),.28,.28,'#b87c58');
  for(let i=0;i<4;i++){const b=4.3-i*2.9,L=[7,8.4,7.6,5.4][i];if(H==='g'){const w=b*1.45,y=8.8+L*.45;h(p(8.4,b,0),p(y,w,.6),1.7,1.55);h(p(y,w,.6),p(y+L*.3,w,3.6),1.55,1.4);h(p(y+L*.3,w,3.6),p(y+L*.12,w*.95,6.4),1.4,1.05,PAL3);continue}h(p(8.6,b,0),p(9.4+L,b*.92,.5),1.65,1.3);V.cono(p(9.2,b,1.15),p(9+L,b*.92,1.35),.8,.62,PAL3)}
  h(p(1,4,.8),p(4.6,7,1.6),2.1,1.8);h(p(4.6,7,1.6),p(8.6,7.6,2),1.7,1.35)}
+// el hombro cuelga en pendiente desde el cuello, sube al levantar el brazo y se adelanta o se recoge con él (escápula y clavícula)
+const hombroD=(o,l)=>{const S=o['h'+l],s=l==='D'?1:-1,v=V3.u(V3.s(o['b'+l][0],S)),z=V3.d(v,o.t.U),f=V3.d(v,o.t.F),up=z<0?-5.6*(-z)-2.4*(1+z):-2.4+5*z;return V3.a(V3.a(V3.a(S,o.t.U,up),o.t.F,2*f),o.t.R,-s*1.4)};
 // un personaje completo hecho de volúmenes
 const ANT=[[58,7.6,9.5],[56.5,8,12],[54.5,8.6,15],[51,10,17.5],[40,10.6,16.6],[28,10.5,15]],ANP=[[3,10.8,14],[-3,11.7,16.4],[-9,12.2,18],[-15,11.6,17],[-20,8,12]];
 function persona3(V,o,k,osc,cer,arma,man,patea){
@@ -759,12 +817,13 @@ function persona3(V,o,k,osc,cer,arma,man,patea){
  for(const l of'DI'){
   // pierna
   const[B,D]=o['p'+l],A=o['c'+l],M=V3.m(B,D,.84),c1=osc(cer('c',l)),y=o['f'+l],pat=patea(l),sh=V3.u(V3.s(D,B));let F=marco(y,0,0).F;if(pat||o.v.sue){const f0=o.v.sue?o.t.F:F,f=V3.a(f0,sh,-V3.d(f0,sh));F=V3.u(V3.a(V3.l(f)>.1?f:[0,0,1],sh,pat?.45:.1));if(pat&&V3.d(sh,[0,0,1])>-.75)F=V3.u(V3.a(V3.a([0,0,1],sh,-sh[2]),sh,.35))}
-  const z=pat||o.v.sue?0:1;{const U=z?[0,0,1]:V3.u(V3.a(sh.map(v=>-v),F,V3.d(sh,F))),I=cruz(U,F).map(v=>l==='D'?-v:v),h=(f,i,u)=>V3.a(V3.a(V3.a(D,F,f),I,i),U,u);V.cono(h(-4,0,-3*z),h(8,.4,-3.6*z),5.3,4.2,PIEL3,PB3,1);V.cono(h(2,0,-3*z),h(11,2.6,-4.2*z),4.6,3.5,PIEL3,PB3,1);V.cono(h(2,-.4,-3.2*z),h(9.6,-2.8,-4.4*z),4.4,3.1,PIEL3,PB3,1);
-   for(let i=0;i<5;i++){const w=4.4-i*2.45-(i?.5:0),a=11.6-i*i*.22,b=[6.6,5.9,5.2,4.4,3.6][i],e=pat?2.6:0;V.cono(h(a,w*.95,-4.4*z),h(a+b,w,-5*z+e),[2.4,1.7,1.6,1.5,1.45][i],[2.1,1.45,1.35,1.3,1.25][i],PIEL3,PB3,.6)}}V.cono(M,D,5.6,5.3,PIEL3,PB3,1);
+  const z=pat||o.v.sue?0:1;{const q=z&&o['z'+l]||0,F0=F;if(q){const a=q*RD;F=V3.a(F.map(v=>v*Math.cos(a)),[0,0,1],-Math.sin(a))}const U=z?(q?V3.a(F0.map(v=>v*Math.sin(q*RD)),[0,0,1],Math.cos(q*RD)):[0,0,1]):V3.u(V3.a(sh.map(v=>-v),F,V3.d(sh,F))),I=cruz(U,F).map(v=>l==='D'?-v:v),h=(f,i,u)=>V3.a(V3.a(V3.a(D,F,f),I,i),U,u);V.cono(h(-4,0,-3*z),h(8,.4,-3.6*z),5.3,4.2,PIEL3,PB3,1);V.cono(h(2,0,-3*z),h(11,2.6,-4.2*z),4.6,3.5,PIEL3,PB3,1);V.cono(h(2,-.4,-3.2*z),h(9.6,-2.8,-4.4*z),4.4,3.1,PIEL3,PB3,1);
+   for(let i=0;i<5;i++){const w=4.4-i*2.45-(i?.5:0),a=11.6-i*i*.22,b=[6.6,5.9,5.2,4.4,3.6][i],e=pat?2.6:0;const j=h(a,w*.95,-4.4*z);V.cono(j,q?V3.a(V3.a(j,F0,b),[0,0,1],-.4):h(a+b,w,-5*z+e),[2.4,1.7,1.6,1.5,1.45][i],[2.1,1.45,1.35,1.3,1.25][i],PIEL3,PB3,.6)}}V.cono(M,D,5.6,5.3,PIEL3,PB3,1);
   V.cono(A,B,11.6,10.2,c1,k.r,1.2,0,.24);V.cono(B,M,10.2,9.2,c1,k.r);V.cono(V3.m(B,D,.68),V3.m(B,D,.81),9.75,9.6,MAR[l],k.r,.7,1);
   // brazo
-  V.brazo(1);const[E,N]=o['b'+l],S=o['h'+l],m=V3.m(E,N,.8),c2=osc(cer('h',l)),d=V3.u(V3.s(N,E)),q=o['g'+l],pu=V3.a(N,d,q==='p'?5:q==='e'?13:10);if(o['n'+l])manos3(V,N,o['n'+l],q);else V.cono(N,pu,q==='p'?6.4:4.6,q==='p'?6:q==='e'?2.7:3.6,PIEL3,PB3,1);V.cono(m,N,4.9,4.6,PIEL3,PB3,1);
-  V.cono(S,E,9.2,8,c2,k.r,1.2,0,.14);V.cono(E,m,8,7.2,c2,k.r);V.cono(V3.m(E,N,.63),V3.m(E,N,.77),7.85,7.65,MAR[l],k.r,.7,1);
+  const S=hombroD(o,l);{const s=l==='D'?1:-1;V.cono(en(o.P,o.t,[-1,4.5*s,54.6]),V3.a(V3.a(S,o.t.U,1.6),o.t.R,-3*s),4.6,6.6,k.a,k.r,1)}
+  V.brazo(1);const[E,N]=o['b'+l],m=V3.m(E,N,.8),c2=osc(cer('h',l)),d=V3.u(V3.s(N,E)),q=o['g'+l],pu=V3.a(N,d,q==='p'?5:q==='e'?13:10);if(o['n'+l])manos3(V,N,o['n'+l],q);else V.cono(N,pu,q==='p'?6.4:4.6,q==='p'?6:q==='e'?2.7:3.6,PIEL3,PB3,1);V.cono(m,N,4.9,4.6,PIEL3,PB3,1);
+  V.cono(S,E,8.5,7.9,c2,k.r,1.2,0,.14);V.cono(E,m,8,7.2,c2,k.r);V.cono(V3.m(E,N,.63),V3.m(E,N,.77),7.85,7.65,MAR[l],k.r,.7,1);
   if(man===l){if(arma==='pistola'){const b=V3.u([d[0],d[1],d[2]*.4]),h=V3.a(N,d,3),y=V3.a(h,[0,0,1],7);V.cono(V3.a(y,b,-5),V3.a(y,b,27),3,3,'#c3ccd9','#15100e');V.cono(y,V3.a(h,[0,0,1],-10),2.8,2.8,'#7d8796','#15100e')}
    else{const up=V3.u(V3.a(V3.a([0,0,1],d,arma==='garrote'?1.3:.9),o.t.F,.2)),L=arma==='garrote'?62:26;V.cono(V3.a(N,up,-7),V3.a(N,up,L),arma==='garrote'?3:2.2,arma==='garrote'?3:1.2,arma==='garrote'?'#c08a4a':'#dfe6ee','#15100e',.9)}}V.brazo(0)}
  // cabeza
@@ -811,7 +870,7 @@ function lienzo3(cv){const c=cv.getContext('2d');let V,ult=0,med=0,cua=0;let g=n
      const e=o['p'+l][1],t1=pr(V3.a(V3.a(e,F,15),[0,0,1],pat||o.v.sue?0:-4)),t0=pr(V3.a(V3.a(e,F,-5),[0,0,1],pat||o.v.sue?0:-3));cap(t0,t1,6.300*S,5.100*S,PB3);cap(t0,t1,5.300*S,4.100*S,PIEL3);cap(M,D,6*S,5.500*S,PIEL3);
      cap(A,B,14*S,11.400*S,k.r);cap(B,M,11.400*S,10.600*S,k.r);cap(A,B,12.800*S,10.200*S,osc(cer));cap(B,M,10.200*S,9.400*S,osc(cer));c.lineCap='butt';c.strokeStyle=MAR[l];c.lineWidth=19.200*S;c.beginPath();const u=V3.m(B,D,.7),w=V3.m(B,D,.84);c.moveTo(u[0],u[1]);c.lineTo(w[0],w[1]);c.stroke()}]);
     // brazos
-    const a=pr(o['h'+l]),b=pr(o['b'+l][0]),e=pr(o['b'+l][1]),ce=cerca(a[2]-pr(o['h'+(l==='D'?'I':'D')])[2]),za=a[2]*.15+b[2]*.4+e[2]*.45+ce*8-1;
+    const a=pr(hombroD(o,l)),b=pr(o['b'+l][0]),e=pr(o['b'+l][1]),ce=cerca(a[2]-pr(o['h'+(l==='D'?'I':'D')])[2]),za=a[2]*.15+b[2]*.4+e[2]*.45+ce*8-1;
     Z.push([za,()=>{const m=V3.m(b,e,.8),d=V3.u(V3.s(o['b'+l][1],o['b'+l][0])),q=o['g'+l],pu=pr(V3.a(o['b'+l][1],d,q==='p'?5:q==='e'?13:10));
      if(arma==='pistola'&&(ar?i===0&&l===ar[1]:i===1&&l==='D')){const h=o['b'+l][1],k=V3.a(h,d,3),b=V3.a([0,0,0],V3.u([d[0],d[1],d[2]*.4]),1),y=V3.a(k,[0,0,1],6),P=[pr(V3.a(y,b,-5)),pr(V3.a(y,b,31))],Q=[pr(V3.a(k,[0,0,1],6)),pr(V3.a(k,[0,0,1],-11))];lin(P,'#15100e',11);lin(Q,'#15100e',10);lin(P,'#c3ccd9',7.5);lin(Q,'#7d8796',6.5)}else if(arma&&(ar?i===0&&l===ar[1]:i===1&&l==='D')){const h=o['b'+l][1],up=V3.u(V3.a(V3.a([0,0,1],d,arma==='pistola'?1.5:arma==='garrote'?1.3:.9),o.t.F,.2)),L=arma==='garrote'?62:arma==='pistola'?15:26,x=pr(V3.a(h,up,L)),x0=pr(V3.a(h,up,-7));lin([x0,x],'#15100e',arma==='garrote'?8:7);lin([x0,x],arma==='garrote'?'#c08a4a':arma==='pistola'?'#aab4c4':'#dfe6ee',arma==='garrote'?6:4.500)}
      cap(e,pu,(q==='p'?7.400:5.600)*S,(q==='p'?7:q==='e'?3.700:4.600)*S,PB3);cap(e,pu,(q==='p'?6.400:4.600)*S,(q==='p'?6:q==='e'?2.700:3.600)*S,PIEL3);cap(m,e,5.200*S,4.700*S,PIEL3);
