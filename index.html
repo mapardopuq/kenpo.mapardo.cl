@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{for(const k of Object.keys(localStorage))if(/^kenpo-/.test(k)){const v=localStorage.getItem(k);if(v.includes('\u004dorado'))localStorage.setItem(k,v.replaceAll('\u004dorado','Púrpura'))}}catch{}</script>
-<script>(()=>{let i='';try{i=new URLSearchParams(location.search).get('lang')||'';if(/^(en|es)$/.test(i))localStorage.setItem('kenpo-idioma',i);else i=localStorage.getItem('kenpo-idioma')||''}catch{}if(i==='en')document.write('<script src="en.js?v=21ea636f"><\/script>')})()</script><title>Atlas de Kenpo Karate</title><meta name="description" content="Técnicas de Kenpo paso a paso: tus pies en el reloj, el patrón universal y el blanco de cada golpe."><meta name="robots" content="noindex">
+<script>(()=>{let i='';try{i=new URLSearchParams(location.search).get('lang')||'';if(/^(en|es)$/.test(i))localStorage.setItem('kenpo-idioma',i);else i=localStorage.getItem('kenpo-idioma')||''}catch{}if(i==='en')document.write('<script src="en.js?v=e7ed08f5"><\/script>')})()</script><title>Atlas de Kenpo Karate</title><meta name="description" content="Técnicas de Kenpo paso a paso: tus pies en el reloj, el patrón universal y el blanco de cada golpe."><meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232b181c' stroke='%23d5a44d' stroke-width='3'/%3E%3Cpath d='M16 7v9l6 5' stroke='%23d5a44d' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--gold:#d5a44d;--cream:#f8eee3;--soft:#cdb9a5;--der:#ff9d5c;--izq:#6cc3ff;--golpe:#ff5c5c}
@@ -88,7 +88,7 @@ main.ini>*:not(.cab):not(.franja):not(.ct-pie):not(#ini){display:none!important}
 <nav class="menu mg" aria-label="Secciones"><div class="g-b"><button type="button" class="g-t" aria-expanded="true" aria-controls="g-0">Técnicas</button><button type="button" class="g-t" aria-expanded="false" aria-controls="g-1"><span class="lar">Cómo se relacionan</span><span class="cor">Relaciones</span></button><button type="button" class="g-t" aria-expanded="false" aria-controls="g-2">Fundamentos</button><button type="button" class="g-t" aria-expanded="false" aria-controls="g-3">Practicar</button></div>
 <div class="g-p" id="g-0" style="--n:3"><a href="#" aria-current="page" onclick="return false">En movimiento</a><a href="atlas.html#fichas">Explorar fichas</a><a href="atlas.html#comparar">Comparar</a></div>
 <div class="g-p" id="g-1" style="--n:4" hidden><a href="atlas.html#mapa">Mapa</a><a href="atlas.html#grupos">18 grupos</a><a href="atlas.html#reloj">Reloj</a><a href="atlas.html#telarana">Telaraña</a></div>
-<div class="g-p" id="g-2" style="--n:5" hidden><a href="atlas.html#posiciones">Posiciones</a><a href="atlas.html#bloqueos">Bloqueos</a><a href="atlas.html#patron">Patrón</a><a href="atlas.html#formas">Formas</a><a href="atlas.html#glosario">Glosario</a></div>
+<div class="g-p" id="g-2" style="--n:6" hidden><a href="atlas.html#posiciones">Posiciones</a><a href="atlas.html#bloqueos">Bloqueos</a><a href="atlas.html#golpes">Golpes</a><a href="atlas.html#patron">Patrón</a><a href="atlas.html#formas">Formas</a><a href="atlas.html#glosario">Glosario</a></div>
 <div class="g-p" id="g-3" style="--n:3" hidden><a href="atlas.html#jugar">Jugar</a><a href="atlas.html#preguntas">Preguntas</a><a href="atlas.html#repaso">Mi repaso</a></div></nav>
 <div class="orden" role="group" aria-label="Recorrer las técnicas"><button id="porC">Por cinturón</button><button id="porF">Por familia</button></div>
 <div class="barra"><select id="fam" aria-label="Familia" hidden></select><div class="cint" id="cint" role="group" aria-label="Cinturón"></div><button id="ant" aria-label="Técnica anterior">‹</button><select id="sel" aria-label="Técnica"></select><button id="sig" aria-label="Técnica siguiente">›</button></div>
@@ -344,9 +344,12 @@ function posa(g,t){g.J??=bruscos(g);if(!g.PO&&!g.arma){g.arma=1;g.PO=polos(g)}le
   const P=pr(i,q=>q.P),t3=mar('t'),pel=mar('pel'),c=mar('c'),r={P,t:t3,pel,c,v:o.v,gD:o.gD,gI:o.gI};r.bas=en(P,t3,[0,0,60]);r.cab=en(r.bas,c,[2,0,21]);
   for(const l of'DI'){const s=l==='D'?1:-1;r['h'+l]=en(P,t3,[0,17*s,54]);r['c'+l]=en(P,pel,[0,9*s,-3]);
    for(const[k,h,L]of[['b','h',BRZ],['p','c',PRN]]){const a=r[h+l],m=pr(i,q=>q[k+l][0]),x=pr(i,q=>q[k+l][1]);const po=g.PO?polo(g,i,k+l,t):V3.s(m,a);if(!g.PO)(r.q??={})[k+l]=[a,x,po];r[k+l]=hueso2(a,x,L,po);for(const p of r[k+l])if(p[2]<5)p[2]=5}
-   const b=o['f'+l];let d=0;M.forEach((C,j)=>d+=(((C[i]['f'+l]-b)%360+540)%360-180)*W[j]/s);r['f'+l]=b+d}return r})}
+   const b=o['f'+l];let d=0;M.forEach((C,j)=>d+=(((C[i]['f'+l]-b)%360+540)%360-180)*W[j]/s);r['f'+l]=b+d;if(g.palmas&&g.PO)r['n'+l]=palma(r,g.G[i]['m'+l],l,t)}return r})}
 
 // dirección de cada codo y rodilla: ángulo continuo a lo largo de la técnica, suavizado sin cruzar por dentro
+const palma=(o,tr,l,t)=>{const s=l==='D'?1:-1,m=o.t,d=V3.u(V3.s(o['b'+l][1],o['b'+l][0])),e=[V3.d(d,m.F),V3.d(d,m.R)*s,V3.d(d,m.U)],pe=(v)=>V3.u(V3.a(v,e,-V3.d(v,e))),i=pe([-.45,-1,.05]),j=cruz(e,i),an=v=>{const p=pe(v);return Math.atan2(V3.d(p,j),V3.d(p,i))};let r=null,q=0,h='';const DOB={t:72,g:30,g0:28,k:-68};
+ for(const[a,b,k]of tr){if(t<a)break;if(!k.n&&r!==null)continue;const x=an(k.n||[-.6,-.8,0]);const z=b<=a||r===null?1:suave((t-a)/(b-a)),y=DOB[k.h]||0;q+=(y-q)*z;if(z>.35)h=k.h||'';r=r===null?x:r+(x-r)*z}
+ const n=V3.a(i.map(v=>v*Math.cos(r)),j,Math.sin(r)),W=v=>V3.a(V3.a(m.F.map(x=>x*v[0]),m.R,v[1]*s),m.U,v[2]);const nw=W(n),c=Math.cos(q*RD),z=Math.sin(q*RD);return{d:V3.a(d.map(v=>v*c),nw,-z),n:V3.a(nw.map(v=>v*c),d,z),x:W(cruz(n,e)),h}};
 const PASO=34;let MEMO=null;const pose3m=(G,t)=>{if(!MEMO)return pose3(G,t);const k=Math.round(t*100);let c=MEMO.get(k);if(!c)MEMO.set(k,c=pose3(G,t));return c};
 function polos(g){const T=g.off[g.off.length-1],N=Math.ceil(T/PASO)+1,C=[];MEMO=new Map;for(let n=0;n<N;n++)C.push(posa(g,Math.min(T-1,n*PASO)));MEMO=null;g.CR=C;return polosDe(C,N,6,9)}
 function polosDe(C,N,JJ,SS){
@@ -410,9 +413,53 @@ posa=function(g,t){const C=cruda(g,t);if(g.PO)C.forEach((o,i)=>cuello(o,i?C[0]:n
   for(let z=0;z<3;z++)g.hitos.forEach((h,n)=>{const C=posa(g,h.t),q=punto3(C[h.qi],h.n),o=C[0],p=h.k==='cabeza'||h.k==='hombro',e=h.k==='codo'?o['b'+h.l][0]:h.k==='ante'?V3.m(...o['b'+h.l],.55):h.k==='rodilla'?o['p'+h.l][0]:h.k==='pie'?o['p'+h.l][1]:h.k==='cabeza'?o.cab:p?o['h'+h.l]:o['b'+h.l][1],v=V3.s(q,e),l=V3.l(v);if(l<9)return;const u=V3.a([0,0,0],v,(l-6)/l),A=g.AF[n]??={t:h.t,k:p?'':(/pie|rodilla/.test(h.k)?'p':'b')+h.l,v:[0,0,0]};A.v=V3.a(A.v,u);const m=V3.l(A.v);if(m>48)A.v=A.v.map(x=>x*48/m)})}
  const x=Math.max(0,Math.min(g.SO.length-1,t/PS)),n=Math.floor(x),A=g.SO[n],B=g.SO[Math.min(n+1,g.SO.length-1)],f=x-n;
  C.forEach((o,i)=>{const d=j=>V3.m(A[i][j],B[i][j],f),q=d(0),ex={};if(!i)for(const h of g.AF)if(h){const w=suave(1-Math.abs(t-h.t)/300);if(w>0){q[0]+=h.v[0]*.45*w;q[1]+=h.v[1]*.45*w;if(h.k)ex[h.k]=V3.a(ex[h.k]||[0,0,0],h.v,w)}}for(const k of['P','bas','cab','hD','hI','cD','cI'])o[k]=V3.a(o[k],q);
-  [['b','D'],['b','I'],['p','D'],['p','I']].forEach(([k,l],j)=>{const a=o[(k==='b'?'h':'c')+l],x=ex[k+l]||[0,0,0],e=V3.a(V3.a(o[k+l][1],d(2+j*2)),x);o[k+l]=acomoda(a,V3.a(d(1+j*2),x),e,k==='b'?BRZ:PRN);for(const p of o[k+l])if(p[2]<5)p[2]=5})});return C};
+  [['b','D'],['b','I'],['p','D'],['p','I']].forEach(([k,l],j)=>{const a=o[(k==='b'?'h':'c')+l],x=ex[k+l]||[0,0,0],e=V3.a(V3.a(o[k+l][1],d(2+j*2)),x);o[k+l]=acomoda(a,V3.a(d(1+j*2),x),e,k==='b'?BRZ:PRN);for(const p of o[k+l])if(p[2]<5)p[2]=5});if(g.palmas)for(const l of'DI')o['n'+l]=palma(o,g.G[i]['m'+l],l,t)});return C};
 
 if(trab)return g=>{posa(g,0);return g};
+// ---------- hacia dónde mira la palma en cada movimiento, y qué forma tiene la mano ----------
+// medidas pegadas al cuerpo: [adelante, hacia su propio lado, arriba]. h: t talón de la palma, g garra, k grulla, 2 dos dedos, m nudillo medio, u medio puño
+const palmaDe=(e,ant)=>{ const p=e.m!=='a'&&e.m!=='e', po=e.po||[0,0,0];
+ if(!e.l){ const a=e.a||'', k=e.k||''; if(e.jt) return [-.3,-.8,-.4]; if(/nuca/.test(a)) return [1,0,0]; if(/cintura|lomo/.test(a)) return [-1,0,0]; if(/cuello|garganta|mandibula/.test(a)) return [.2,-1,0]; if(/codo|ante/.test(k)) return [0,-.2,-1]; if(/omoplato|solapa|clavicula/.test(a)&&!p) return [.3,0,-1]; return [0,-.45,-.9]; }
+ const [f,r,u]=e.l, v=ant&&ant.l?V3.s(e.l,ant.l):[0,0,0];
+ if(e.herido) return [-.9,-.5,0];
+ if(e.m==='e') return u<12?[0,-1,0]:v[1]<-6?[0,0,1]:[0,-.1,-1];
+ if(p){
+  if(po[0]<-.6&&f<21&&u<45) return f<-4?[0,-1,0]:[0,0,1];
+  if(f<-6) return [0,-1,0];
+  if(po[0]>.5) return u>76?[-.3,-.95,0]:[0,-.1,-1];
+  if(u>84) return f>24?[1,.1,.1]:[-.2,-.95,0];
+  if(po[0]<=-.2&&po[1]<.5&&po[2]<-.6&&v[2]>8) return [-.7,0,.7];
+  if(f>44&&Math.abs(r)<10&&po[1]<.75) return [0,0,-1];
+  if(po[1]>.7&&f>26&&u>16) return [-.35,-1,0];
+  if(r>18&&f>20&&u>44) return [1,.1,.1];
+  if(r>10&&f>20&&u<16) return [-.7,0,-.6];
+  if(r<-2&&u>44) return [-.8,-.5,0];
+  if(r<4&&u<32&&f>24) return [-.5,0,-.85];
+  return [-.45,-.85,-.2]; }
+ if(f<0||u<2&&f<12) return [0,-1,0];
+ if(u<34) return f>24?[.2,-.25,-1]:[0,-.9,-.4];
+ return u>84?[.9,-.3,0]:[.3,-.95,-.15]; };
+const conPalmas=g=>{ g.G.forEach(p=>{ for(const l of 'DI'){ let a=null; for(const q of p['m'+l]){ const e=q[2]; if(e){ e.n??=palmaDe(e,a); a=e; } } } }); g.palmas=1; return g; };
+// en un golpe manda la parte de la mano que pega: x es hacia dónde viaja
+const palmaGolpe=(w,q,dir,l)=>{ q=q.toLowerCase(); const s=l==='D'?1:-1, x=[0,(/r/.test(dir)?1:0)-(/l/.test(dir)?1:0),(/u/.test(dir)?1:0)-(/d/.test(dir)?1:0)]; x[1]*=s; const lado=x[1], F=[1,0,.15], n0=x[1]||x[2], cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], menos=v=>v.map(z=>-z);
+ const atras=/hacia atr/.test(q);
+ if(/bloqueo|desv/.test(q)){ if(/desv/.test(q)&&!/gancho|martillo/.test(q)) return {n:/afuera/.test(q)?[-.6,-.8,0]:/abajo/.test(q)?[.2,0,-1]:/arriba/.test(q)?[.6,0,.6]:[.6,-.8,0]}; if(/extendido|universal|vertical/.test(q)) return {n:[1,.1,.1]}; if(/adentro y abajo/.test(q)) return {n:[-.5,0,-.85]}; if(/abajo/.test(q)) return {n:[-.7,0,-.6]}; if(/arriba/.test(q)) return {n:[1,.1,.1]}; return {n:[-.8,-.5,0]}; }
+ if(w.k==='codo') return {n:/arriba|vertical/.test(q)||x[2]>0?[-.3,-.95,0]:atras?[0,0,1]:[0,-.1,-1]};
+ if(w.k==='ante') return {n:lado>0?[1,.1,.1]:lado<0?[-.8,-.5,0]:x[2]>0?[.9,0,.2]:[-.7,0,-.6]};
+ if(w.fijo) return {n:[-.2,-.5,-.85]};
+ if(/grulla/.test(q)) return {n:[0,0,-1],h:'k'};
+ if(/dos dedos/.test(q)) return {n:[0,0,-1],h:'2'};
+ if(/dedos|serpiente|pulgar/.test(q)) return {n:/invert|arriba/.test(q)?[0,0,1]:[0,0,-1]};
+ if(/nudillo medio/.test(q)) return {n:/invert/.test(q)?[0,0,1]:/gancho/.test(q)?[0,-.3,-1]:[0,-1,0],h:'m'};
+ if(/medio puño/.test(q)) return {n:[0,0,-1],h:'u'};
+ if(/rev[eé]s|^nudillos/.test(q)) return {n:atras?[0,-1,0]:n0?menos(x).map((z,i)=>i?z:-.25):[-.8,0,.6]};
+ if(/martillo/.test(q)) return {n:atras?[0,-1,0]:n0?cr(x,F):[0,-1,0]};
+ if(/espada|corte/.test(q)) return {n:/invert/.test(q)?(n0?cr(F,x):[0,0,-1]):n0?cr(x,F):[0,0,-1]};
+ if(/garra/.test(q)) return {n:/invert|arriba/.test(q)||x[2]>0?[.3,0,1]:x[1]?x.map((z,i)=>i?z:.3):[.3,0,-1],h:'g'};
+ if(/pu[ñn]/.test(q)) return {n:/invert/.test(q)?[0,0,1]:/vertical/.test(q)?[0,-1,0]:/ascend/.test(q)?[-.7,0,.7]:[0,0,-1]};
+ if(/gancho/.test(q)) return {n:/ascend/.test(q)||x[2]>0?[-.7,0,.7]:[0,-.1,-1]};
+ if(/palma/.test(q)) return x[1]&&!x[2]?{n:x.map((z,i)=>i?z:.5),h:'g0'}:{n:x[2]<0?[.2,0,-1]:[0,-.1,-1],h:x[2]<0?'g0':'t'};
+ return {}; };
 const PEGADAS=new Set(["Mace of Aggression","Triggered Salute","Gift of Destruction","Glancing Salute","Crossing Talon","Obscure Wing","Twirling Wings","Raking Mace","Crossed Twigs","Gripping Talon","Circling the Horizon","Menacing Twirl","Circles of Protection","Circle of Doom","Capturing the Storm","Glancing Spear","Desperate Falcons","Thrusting Lance","Falling Falcon","Fatal Cross","Escape from the Storm","Bowing to Buddha","Unwinding Pendulum","Piercing Lance"]);
 // ---------- convierte los movimientos escritos en una animación ----------
 const VN=142;const AJUSTE={'Scraping Hoof':{suj:9,voltea:VN},'Twirling Sacrifice':{suj:2,voltea:VN},
@@ -618,10 +665,10 @@ function guion(d){
   const sg={a:tn,de};
   if(pie){const f='p'+l,v=[va[0],va[1]],enS=/suelo|cuatro/.test(aj.yo?.[i]),vol=enS?{p:ult2(a,l),g:0}:{p:pz(s.fin[l]),g:A[l]};if(w.k==='rodilla')a[f].push([te+40,tc,{...sg,k:'rodilla'}]);else{if(!w.bajo)a[f].push([te,tc-255,{cam:w.pisa?[v[0]*.8,v[1]*.8]:v}]);a[f].push([w.bajo?te+60:tc-255,tc,{...sg,f:w.f,lat:w.lat}])}
    a[f].push([tc+130,tc+480,vol]);if(!enS)pon1(a,{pos:cen,h:alt,lean:LB,lad:0},tc+160,tc+430)}
-  else if(w.k!=='cabeza'&&w.k!=='hombro')for(const m of ls){const f='m'+m,un=w.fijo,ex={...sg,k:w.k==='mano'?undefined:w.k,m:w.m==='x'?'p':w.m,f:w.f,sube:w.sube,baja:w.baja,arma:w.m==='x'};
+  else if(w.k!=='cabeza'&&w.k!=='hombro')for(const m of ls){const f='m'+m,un=w.fijo,ex={...sg,k:w.k==='mano'?undefined:w.k,m:w.m==='x'?'p':w.m,f:w.f,sube:w.sube,baja:w.baja,arma:w.m==='x',...palmaGolpe(w,g.w,g.dir||'',m)};
    if(w.dos&&m!==l&&lt&&!/brazo|codo|muneca|pierna|tobillo|rodilla|pie/.test(b))ex.a=b+(lt==='D'?'I':'D');
    if(un){ex.fijo=1;ex.f=4}
-   if(!w.b&&!un)a[f].push([te-20,tc-255,{l:w.k==='codo'?[14,10,48]:w.alto?[-2,16,74]:w.rev?[10,-12,56]:[-4,17,30],m:ex.m}]);
+   if(!w.b&&!un)a[f].push([te-20,tc-255,{l:w.k==='codo'?[14,10,48]:w.alto?[-2,16,74]:w.rev?[10,-12,56]:[-4,17,30],m:ex.m,n:w.alto||w.rev?ex.n:/^p/.test(ex.m||'')?[0,0,1]:ex.n}]);
    a[f].push([w.b||un?te+40:tc-255,tc,ex]);if(!un)a[f].push([tc+180,tc+560,GUA[m]])}
   else pon1(a,{lean:w.k==='cabeza'?(detr?-22:26):lean},tc-150,tc);
   if(!pie)pon1(a,{tw:0,lean:h1<70?lean*.6:LB,h:h1<70?Math.min(alt,h1+16):alt,pos:cen,lad:0},tc+200,tc+560);
@@ -656,7 +703,7 @@ function guion(d){
   let j=M.indexOf(Math.max(...M));const J=[j];for(let i=B.length;i--;)J.unshift(j=B[i][j]);caz.length=0;let z=A[J[0]];caz.push([-9,-9,z]);for(let i=1;i<J.length;i++){const w=giraA(z,A[J[i]]);if(Math.abs(w-z)>1){caz.push([off[i]+40,off[i]+900,w]);z=w}}d.val3=[V.map((x,i)=>x[J[i]])]}
  // encuadre
  let an=0;const cen3=[],caja=t=>{let mi=1e9,ma=-1e9;{const cR=DH(lee(caz,t)+90);for(const o of pose3(G,t))for(const p of[o.cab,o.P,o.pD[1],o.pI[1],o.bD[1],o.bI[1]]){const x=-(p[0]*cR[0]+p[1]*cR[1]);mi=Math.min(mi,x);ma=Math.max(ma,x)}}an=Math.max(an,ma-mi);const z=lee(caz,t)*RD,fs=pose3(G,t).map(o=>o.P[0]*Math.sin(z)-o.P[1]*Math.cos(z));return[(mi+ma)/2,(Math.max(...fs)+Math.min(...fs))/2]};d.S.forEach((s,i)=>{if(i===0)cen3.push([-9,-9,caja(0)]);if(i&&!hitos.some(h=>h.i===i))cen3.push([off[i]+100,off[i]+800,caja(off[i]+900)]);for(const h of hitos.filter(h=>h.i===i))cen3.push([h.t-560,h.t-60,caja(h.t)]);cen3.push([off[i+1]-700,off[i+1]-100,caja(off[i+1]-1)])});cen3.sort((p,q)=>p[0]-q[0]);/*for(const h of[{t:0},...hitos,...off.slice(1).map(t=>({t:t-1}))]){const cR=DH(lee(caz,h.t)+90);for(const o of pose3(G,h.t))for(const p of[o.cab,o.pD[1],o.pI[1],o.bD[1],o.bI[1]]){const x=-(p[0]*cR[0]+p[1]*cR[1]);mi=Math.min(mi,x);ma=Math.max(ma,x)}}*/
- return d.G3={G,off,hitos,cam:cams,caz,con,an,cen3,arm}}
+ return d.G3=conPalmas({G,off,hitos,cam:cams,caz,con,an,cen3,arm})}
 // ---------- dibujo con profundidad real (WebGL): cada punto sabe qué tan cerca está, así nada se pone encima si va detrás ----------
 function volumen(){const cv=document.createElement('canvas');let gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true})}catch{}if(!gl)return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 k;uniform vec2 t;varying vec3 v;void main(){v=k;gl_Position=vec4(p.x/t.x*2.-1.,1.-p.y/t.y*2.,-p.z/900.,1.);}'));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return null;gl.useProgram(pg);
@@ -686,6 +733,17 @@ function volumen(){const cv=document.createElement('canvas');let gl=null;try{gl=
   fin(W,H){if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(ut,W,H);
    gl.bufferData(gl.ARRAY_BUFFER,F.a.subarray(0,F.n),gl.DYNAMIC_DRAW);gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,F.n/6);
    gl.bufferData(gl.ARRAY_BUFFER,O.a.subarray(0,O.n),gl.DYNAMIC_DRAW);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawArrays(gl.TRIANGLES,0,O.n/6);return cv}}}
+// mano con palma, dedos y pulgar: d = hacia los dedos, n = hacia donde mira la palma, x = lado del pulgar
+const PAL3='#fbdcc4';
+function manos3(V,N,{d,n,x,h:H},q){if(q!=='p'&&N[2]<9){const z=[d[0],d[1],0];d=V3.l(z)>.2?V3.u(z):V3.u([n[0]||.1,n[1],0]);x=cruz([0,0,-1],d);n=[0,0,-1]}const e=1.18,p=(a,b,c)=>V3.a(V3.a(V3.a(N,d,a*e),x,b*e),n,c*e),h=(a,b,r,s,c=PIEL3)=>V.cono(a,b,r*e,s*e,c,PB3,.6);
+ if(H==='m'||H==='u'||H==='2')q='p';if(q==='p'){for(const b of[-3.1,0,3.1])h(p(-.5,b*.75,0),p(6,b,-.6),3.3,3.2);
+  for(let i=0;i<4;i++){const b=4.5-i*3,k=i===3?.3:0;if(H==='2'&&i<2){h(p(7,b,0),p(17+i*.8,b*1.15,.4),1.75,1.3);continue}if(H==='u'||H==='m'&&i===1){h(p(6.5,b,-.4),p(11.6-k,b,.6),1.85,1.75);h(p(11.4-k,b,1.6),p(7.4,b*.95,4.4),1.7,1.5,PAL3);continue}h(p(7.4-k,b,.4),p(7-k,b,4.6),1.85,1.75);h(p(7-k,b,4.8),p(3,b*.95,5.1),1.7,1.5,PAL3)}
+  h(p(.6,4.6,2),p(4.2,5.6,5.4),2,1.8);h(p(4.2,5.6,5.6),p(5.4,.6,7),1.75,1.5);return}
+ if(H==='k'){for(const b of[-2.4,0,2.4])h(p(-1,b,0),p(7,b,0),2.7,2.4);for(let i=0;i<4;i++)h(p(7,3.6-i*2.4,.2),p(16.5,.9-i*.6,2.4),1.75,1.1);h(p(1,3.8,1),p(6,4.6,2.6),2,1.7);h(p(6,4.6,2.6),p(14,.6,4),1.6,1.1);return}
+ for(const b of[-3,0,3])h(p(-1,b*.7,0),p(8,b,0),2.7,2.5);
+ V.cuadro([p(-.5,-3.6,2.75),p(-.5,3.6,2.75),p(8.6,4.6,2.7),p(8.6,-4.6,2.7)],PAL3);for(const[a,b,c,e]of[[2.2,4.3,4.6,-3.8],[5,4.4,6.6,-3.6]])V.cono(p(a,b,2.95),p(c,e,2.95),.28,.28,'#b87c58');
+ for(let i=0;i<4;i++){const b=4.3-i*2.9,L=[7,8.4,7.6,5.4][i];if(H==='g'){const w=b*1.45,y=8.8+L*.45;h(p(8.4,b,0),p(y,w,.6),1.7,1.55);h(p(y,w,.6),p(y+L*.3,w,3.6),1.55,1.4);h(p(y+L*.3,w,3.6),p(y+L*.12,w*.95,6.4),1.4,1.05,PAL3);continue}h(p(8.6,b,0),p(9.4+L,b*.92,.5),1.65,1.3);V.cono(p(9.2,b,1.15),p(9+L,b*.92,1.35),.8,.62,PAL3)}
+ h(p(1,4,.8),p(4.6,7,1.6),2.1,1.8);h(p(4.6,7,1.6),p(8.6,7.6,2),1.7,1.35)}
 // un personaje completo hecho de volúmenes
 const ANT=[[58,7.6,9.5],[56.5,8,12],[54.5,8.6,15],[51,10,17.5],[40,10.6,16.6],[28,10.5,15]],ANP=[[3,10.8,14],[-3,11.7,16.4],[-9,12.2,18],[-15,11.6,17],[-20,8,12]];
 function persona3(V,o,k,osc,cer,arma,man,patea){
@@ -700,10 +758,11 @@ function persona3(V,o,k,osc,cer,arma,man,patea){
  for(const l of'DI'){
   // pierna
   const[B,D]=o['p'+l],A=o['c'+l],M=V3.m(B,D,.84),c1=osc(cer('c',l)),y=o['f'+l],pat=patea(l),sh=V3.u(V3.s(D,B));let F=marco(y,0,0).F;if(pat||o.v.sue){const f0=o.v.sue?o.t.F:F,f=V3.a(f0,sh,-V3.d(f0,sh));F=V3.u(V3.a(V3.l(f)>.1?f:[0,0,1],sh,pat?.45:.1));if(pat&&V3.d(sh,[0,0,1])>-.75)F=V3.u(V3.a(V3.a([0,0,1],sh,-sh[2]),sh,.35))}
-  const z=pat||o.v.sue?0:1;V.cono(V3.a(V3.a(D,F,-4),[0,0,1],-3*z),V3.a(V3.a(D,F,15),[0,0,1],-4*z),5.3,4.1,PIEL3,PB3,1);V.cono(M,D,5.6,5.3,PIEL3,PB3,1);
+  const z=pat||o.v.sue?0:1;{const U=z?[0,0,1]:V3.u(V3.a(sh.map(v=>-v),F,V3.d(sh,F))),I=cruz(U,F).map(v=>l==='D'?-v:v),h=(f,i,u)=>V3.a(V3.a(V3.a(D,F,f),I,i),U,u);V.cono(h(-4,0,-3*z),h(8,.4,-3.6*z),5.3,4.2,PIEL3,PB3,1);V.cono(h(2,0,-3*z),h(11,2.6,-4.2*z),4.6,3.5,PIEL3,PB3,1);V.cono(h(2,-.4,-3.2*z),h(9.6,-2.8,-4.4*z),4.4,3.1,PIEL3,PB3,1);
+   for(let i=0;i<5;i++){const w=4.4-i*2.45-(i?.5:0),a=11.6-i*i*.22,b=[6.6,5.9,5.2,4.4,3.6][i],e=pat?2.6:0;V.cono(h(a,w*.95,-4.4*z),h(a+b,w,-5*z+e),[2.4,1.7,1.6,1.5,1.45][i],[2.1,1.45,1.35,1.3,1.25][i],PIEL3,PB3,.6)}}V.cono(M,D,5.6,5.3,PIEL3,PB3,1);
   V.cono(A,B,11.6,10.2,c1,k.r,1.2,0,.24);V.cono(B,M,10.2,9.2,c1,k.r);V.cono(V3.m(B,D,.68),V3.m(B,D,.81),9.75,9.6,MAR[l],k.r,.7,1);
   // brazo
-  V.brazo(1);const[E,N]=o['b'+l],S=o['h'+l],m=V3.m(E,N,.8),c2=osc(cer('h',l)),d=V3.u(V3.s(N,E)),q=o['g'+l],pu=V3.a(N,d,q==='p'?5:q==='e'?13:10);V.cono(N,pu,q==='p'?6.4:4.6,q==='p'?6:q==='e'?2.7:3.6,PIEL3,PB3,1);V.cono(m,N,4.9,4.6,PIEL3,PB3,1);
+  V.brazo(1);const[E,N]=o['b'+l],S=o['h'+l],m=V3.m(E,N,.8),c2=osc(cer('h',l)),d=V3.u(V3.s(N,E)),q=o['g'+l],pu=V3.a(N,d,q==='p'?5:q==='e'?13:10);if(o['n'+l])manos3(V,N,o['n'+l],q);else V.cono(N,pu,q==='p'?6.4:4.6,q==='p'?6:q==='e'?2.7:3.6,PIEL3,PB3,1);V.cono(m,N,4.9,4.6,PIEL3,PB3,1);
   V.cono(S,E,9.2,8,c2,k.r,1.2,0,.14);V.cono(E,m,8,7.2,c2,k.r);V.cono(V3.m(E,N,.63),V3.m(E,N,.77),7.85,7.65,MAR[l],k.r,.7,1);
   if(man===l){if(arma==='pistola'){const b=V3.u([d[0],d[1],d[2]*.4]),h=V3.a(N,d,3),y=V3.a(h,[0,0,1],7);V.cono(V3.a(y,b,-5),V3.a(y,b,27),3,3,'#c3ccd9','#15100e');V.cono(y,V3.a(h,[0,0,1],-10),2.8,2.8,'#7d8796','#15100e')}
    else{const up=V3.u(V3.a(V3.a([0,0,1],d,arma==='garrote'?1.3:.9),o.t.F,.2)),L=arma==='garrote'?62:26;V.cono(V3.a(N,up,-7),V3.a(N,up,L),arma==='garrote'?3:2.2,arma==='garrote'?3:1.2,arma==='garrote'?'#c08a4a':'#dfe6ee','#15100e',.9)}}V.brazo(0)}
@@ -777,7 +836,7 @@ function lienzo3(cv){const c=cv.getContext('2d');let V=volumen();let g=null,az=0
  return{carga(d){cancelAnimationFrame(cq);cq=0;g=guion(d);if(!g)return false;man=0;el=9*RD;avisa();arma=d.arma;mide();g.cl='';dibuja(0);return true},mide(){mide();if(g){g.cl='';dibuja(t)}},en(x){cancelAnimationFrame(cq);cq=0;dibuja(x)},gira(x){man+=x;if(!cq)dibuja(t);avisa()},alto(x){el=x*RD;mide();if(!cq&&g)dibuja(t);avisa()},get fe(){return g.fe},get alt(){return el/RD},frente(){man=0;el=9*RD;mide();if(!cq)dibuja(t);avisa()},get g(){return g},get t(){return t},get activo(){return !!cq},ir(i,v,x=0){if(!g)return;cancelAnimationFrame(cq);de=i;vel=v;ini=performance.now()-x*v;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return dibuja(g.off[i+1]-1);paso()}}}
 
 {const pz=posa,gu=guion;let W,n=0;const pend=new Map,suelta=()=>{W=null;for(const g of pend.values()){g.espera=0;delete g.pts}pend.clear();if(L.g)L.mide()};
- posa=(g,t)=>g.espera?pose3(g.G,t):pz(g,t);
+ posa=(g,t)=>{if(!g.espera)return pz(g,t);const C=pose3(g.G,t);if(g.palmas)C.forEach((o,i)=>{for(const l of'DI')o['n'+l]=palma(o,g.G[i]['m'+l],l,t)});return C};
  guion=d=>{const g=gu(d);if(!g||W===null)return g;try{if(!W){W=new Worker(URL.createObjectURL(new Blob(['const f=('+AnimF+')(1);onmessage=e=>postMessage([e.data[0],f(e.data[1])])'],{type:'text/javascript'})));W.onerror=suelta;W.onmessage=e=>{const[k,x]=e.data,g=pend.get(k);pend.delete(k);if(!g)return;Object.assign(g,x,{espera:0});delete g.pts;if(L.g===g)L.mide()}}
   W.postMessage([++n,g]);pend.set(n,g);g.espera=1}catch(e){W=null}return g}}
 const L=lienzo3($('dos'));return L};const Anim=AnimF();$('dos').addEventListener('dblclick',()=>Anim.frente());addEventListener('resize',()=>Anim.mide());
@@ -849,7 +908,7 @@ const el=(t,x,c)=>{ const n=document.createElement(t); if(x) n.textContent=x; if
 const BE={Amarillo:'Yellow',Naranjo:'Orange','Púrpura':'Purple',Azul:'Blue',Verde:'Green','Café 3':'Brown, 3rd','Café 2':'Brown, 2nd'}, be=b=>T(b.replace(/(\d)$/,'$1.º'),BE[b]);
 function pinta(){ S.replaceChildren(); S.append(el('h1',T('Qué vas a encontrar aquí','What you will find here')),el('p',T('Las 156 técnicas y 9 formas del Kenpo americano, con animaciones paso a paso: cómo se mueve el cuerpo, dónde van los pies y dónde llega cada golpe. También hay juegos, preguntas y un espacio para tus notas.','The 156 techniques and 9 forms of American Kenpo, with step-by-step animations: how the body moves, where the feet go and where each strike lands. There are also games, questions and a space for your notes.'),'i-q'),el('h2',T('¿Por dónde quieres partir?','Where would you like to start?'),'i-h')); const u=DATOS.find(d=>d.n===saca('kenpo-ultima')); if(u&&!nuevo){ const a=el('a',0,'i-s'), d=el('span'); d.append(el('small',T('Seguir donde quedaste','Pick up where you left off')),el('b',u.n)); a.href='#'+encodeURIComponent(u.n); a.append(d,el('small',BE[u.b]?be(u.b):T('Forma Larga 6','Long Form 6'))); S.append(a); }
  S.append(el('h3',T('Técnicas por cinturón','Techniques by belt')),el('p',T('Elige el cinturón que estás viendo con tu maestro.','Choose the belt you are working on with your teacher.'))); const c=el('div',0,'i-c'); for(const b in BE){ const v=DATOS.filter(d=>d.b===b), a=el('a',be(b)); a.href='#'+encodeURIComponent(v[0].n); a.style.setProperty('--c',COL[b][0]); a.append(el('small',v.length+T(' técnicas',' techniques'))); a.onclick=()=>ordena('cint'); c.append(a); } S.append(c);
- const o=el('div',0,'i-o'); for(const [h,t,x] of [['formas',T('Formas','Forms'),T('De Short Form 1 a Long Form 6, paso a paso y con animación.','From Short Form 1 to Long Form 6, step by step and animated.')],['posiciones',T('Fundamentos','Basics'),T('Posiciones, desplazamientos, bloqueos con figuras, el patrón universal y un glosario.','Stances, footwork, blocks with figures, the universal pattern and a glossary.')],['mapa',T('Cómo se relacionan','How they connect'),T('Las técnicas según el ataque: mapa, 18 grupos, reloj y telaraña.','Techniques according to the attack: map, 18 groups, clock and web.')],['jugar',T('Practicar','Practice'),T('Juegos, preguntas y tu repaso del día.','Games, questions and your daily review.')]]){ const a=el('a'); a.href=A+'#'+h; a.append(el('b',t),el('span',x)); o.append(a); } const cu=document.getElementById('cu-bt'); if(cu){ const a=el('a'); a.href='#'; a.onclick=e=>{ e.preventDefault(); cu.click(); }; a.append(el('b',T('Mi ficha','My card')),el('span',T('Tu avance, tus notas y reflexiones. Si quieres, los guardas con tu cuenta de Google.','Your progress, notes and reflections. If you wish, save them with your Google account.'))); o.append(a); } S.append(o); }
+ const o=el('div',0,'i-o'); for(const [h,t,x] of [['formas',T('Formas','Forms'),T('De Short Form 1 a Long Form 6, paso a paso y con animación.','From Short Form 1 to Long Form 6, step by step and animated.')],['posiciones',T('Fundamentos','Basics'),T('Posiciones, desplazamientos, bloqueos y golpes con figuras, el patrón universal y un glosario.','Stances, footwork, blocks and strikes with figures, the universal pattern and a glossary.')],['mapa',T('Cómo se relacionan','How they connect'),T('Las técnicas según el ataque: mapa, 18 grupos, reloj y telaraña.','Techniques according to the attack: map, 18 groups, clock and web.')],['jugar',T('Practicar','Practice'),T('Juegos, preguntas y tu repaso del día.','Games, questions and your daily review.')]]){ const a=el('a'); a.href=A+'#'+h; a.append(el('b',t),el('span',x)); o.append(a); } const cu=document.getElementById('cu-bt'); if(cu){ const a=el('a'); a.href='#'; a.onclick=e=>{ e.preventDefault(); cu.click(); }; a.append(el('b',T('Mi ficha','My card')),el('span',T('Tu avance, tus notas y reflexiones. Si quieres, los guardas con tu cuenta de Google.','Your progress, notes and reflections. If you wish, save them with your Google account.'))); o.append(a); } S.append(o); }
 let nuevo=PRIMERA; const muestra=si=>{ const antes=main.classList.contains('ini'); main.classList.toggle('ini',si); if(si){ pinta(); document.title=T('Atlas de Kenpo Karate','Kenpo Karate Atlas'); } else if(antes){ document.title=TT(); dispatchEvent(new Event('resize')); } if(si!==antes) scrollTo(0,0); };
 const TT=()=>document.getElementById('n').textContent+' · '+T('Atlas de Kenpo Karate','Kenpo Karate Atlas');
 addEventListener('hashchange',()=>{ if(location.hash==='#inicio') muestra(true); else if(pedida()){ if(main.classList.contains('ini')) guarda('kenpo-ultima',pedida().n); nuevo=false; muestra(false); } });
